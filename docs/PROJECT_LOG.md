@@ -655,6 +655,85 @@ because the drop is applied per row rather than per collapsed pair:
 
 ---
 
+## M1 regeneration - splits rebuilt on the censored-dropped table
+
+**Date:** 2026-12-22 · **Status:** done. Supersedes the retention numbers in the
+M1 follow-up entry.
+
+Dropping the 10 uM censored rows (decision 7) cut the table from 46,083 pairs to
+25,224, so every split count measured earlier was stale. Regenerated at seed
+20251222 on 25,224 pairs, 10,525 drug IDs, 1,409 sequences, 5,055 scaffolds and
+689 MMseqs2 clusters:
+
+```
+split                train   valid    test  dropped    kept
+random               17657    2522    5045        0   100%
+new_drug             17688    2507    5029        0   100%
+new_protein          17656    2518    5050        0   100%
+both_new             12338     225    1009    11652    54%
+scaffold             17625    2441    5158        0   100%
+protein_cluster      17601    2663    4960        0   100%
+```
+
+**The earlier figures (random 32258/4608/9217, both_new 22670/439/1867,
+protein_cluster 32916/4347/8820 and the rest) are superseded** and are kept in
+the M1 follow-up entry only as the record of what the undropped table gave.
+
+`both_new` retention stayed at **54%**, unchanged from both the 46,083-pair table
+and the synthetic fixture. Three different datasets, same figure - further
+evidence that the earlier "sparsity will collapse it" reasoning was wrong.
+
+### both_new's validation set is now too small to tune on finely
+
+Flagged in advance by the second session, and confirmed with numbers. Bootstrap
+of RMSE under a constant predictor, 4,000 resamples:
+
+```
+both_new valid   n=  225   RMSE 95% CI width 0.276 pKd
+both_new test    n= 1009   RMSE 95% CI width 0.135 pKd
+random   valid   n= 2522   RMSE 95% CI width 0.082 pKd
+```
+
+**Any tuning difference below roughly 0.28 pKd on `both_new` validation is
+indistinguishable from noise** - about three times the resolution available on
+the random split. M3 can therefore make only coarse hyperparameter choices in
+the hardest setting, which is exactly the setting where the choice matters most.
+
+The honest options are to accept the limit and state it, or to tune on a less
+severe split and apply the result to `both_new` unchanged. **The second is
+preferable**: tuning per split on 225 noisy pairs invites selecting on noise and
+reporting it as a result. No decision is needed from the owner here, but
+whichever is done must be stated in M3.
+
+### Drug identity checked, and it is safe
+
+The protein-identity bug prompted the same check on the drug side. The
+dangerous direction is clean:
+
+```
+SMILES carrying >1 Drug_ID : 0      <- would split one molecule across train/test
+Drug_IDs carrying >1 SMILES: 25     <- merges near-identical molecules
+missing Drug_ID            : 0
+```
+
+Because no structure appears under two IDs, keying drugs on `Drug_ID` **cannot**
+place one molecule in both train and test. The 25 IDs carrying several
+structures are stereochemistry or protonation variants (for example ADP written
+with and without an explicit phosphate stereocentre), which groups near-identical
+molecules together and makes the cold-drug split slightly *stricter* than
+necessary. Conservative, not leaky.
+
+Recorded so this is not "fixed" later into something that leaks. Keying drugs on
+structure would be defensible too, but it is not required and it would make the
+split weaker, not stronger.
+
+**Reconciliation of a statistic:** `prepare_data.py` reports "unique drugs" as
+distinct **SMILES** (10,550), while the splits count distinct **Drug_ID**
+(10,525). Both are correct; they answer different questions. Worth stating
+explicitly in M4 so the two numbers do not look like an error.
+
+---
+
 ## Still outstanding
 
 - **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
