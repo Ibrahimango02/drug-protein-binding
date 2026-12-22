@@ -1,0 +1,45 @@
+# Python 3.12 (see docs/setup.md for why not 3.13)
+#
+# Install order matters. See docs/setup.md for the full rationale, in short:
+#   1. torch comes from the PyTorch CPU index, not PyPI
+#   2. PyTDC must be installed with --no-deps
+#
+#   python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+#   python -m pip install -r requirements.txt
+#   python -m pip install --no-deps PyTDC==1.1.15
+
+# --- scientific stack -------------------------------------------------------
+# numpy is held below 2.0 because PyTDC 1.1.15 requires numpy<2.0.0.
+# Every pin below is a version that ships a cp312 wheel AND works with numpy 1.x,
+# which stops pip from backtracking onto source-only releases.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.5.2
+matplotlib==3.9.2
+
+# --- cheminformatics --------------------------------------------------------
+# PyTDC 1.1.15 declares rdkit<2024.3.1, but we deliberately use a current RDKit:
+# we call RDKit ourselves (fingerprints, Bemis-Murcko scaffolds) and never go
+# through TDC's rdkit-dependent helpers. pip will print a dependency warning.
+rdkit==2026.9.3
+
+# --- TDC runtime dependencies ----------------------------------------------
+# Installed explicitly because PyTDC itself goes in with --no-deps.
+# This is the subset the dataset download/load path actually imports.
+requests==2.32.3
+tqdm==4.66.5
+fuzzywuzzy==0.18.0
+seaborn==0.13.2
+openpyxl==3.1.5
+huggingface_hub==0.26.2
+
+# --- testing ----------------------------------------------------------------
+pytest==8.3.3
+
+# Deliberately NOT installed, despite being declared by PyTDC 1.1.15:
+#   cellxgene-census==1.15.0  - single-cell genomics; no release supports py3.12
+#   tiledbsoma>=1.7.2         - C++ build, no Windows/py3.12 wheel
+#   transformers, datasets, accelerate, evaluate - TDC model-hub features, unused
+#   dataclasses==0.6          - a py3.6 backport that SHADOWS and BREAKS the
+#                               Python 3.12 stdlib dataclasses module
