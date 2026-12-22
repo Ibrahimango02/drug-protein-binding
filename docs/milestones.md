@@ -119,16 +119,18 @@ placeholder** - the author writes that section himself.
 
 | Milestone | State |
 |---|---|
-| M0 | **Blocked.** Environment done and verified. Dataset has never downloaded. |
-| M1 | **Done**, committed. 73 tests pass. See `docs/splits.md`. |
-| M2 | Not started. Blocked on data. |
+| M0 | **Done**, committed. Data downloaded, cleaned, statistics and label plot generated. See `docs/PROJECT_LOG.md`. |
+| M1 | **Done**, committed, but **carries a protein-identity bug** - splits key on `Target_ID`, which is missing for 4,938 raw rows, so one protein can reach both train and test. Being fixed in the session that owns `dpb/splits.py`. |
+| M2 | **Blocked**, not on data but on a decision: 45.27% of cleaned pairs sit at exactly pKd 5.0 (10 uM). A baseline predicting 5.0 would be exactly right on nearly half the test set. See the log. |
 | M3-M6 | Not started. |
 
-### The M0 blocker
+### The M0 blocker - resolved 2026-12-22
 
-The Harvard Dataverse API returns `504 Gateway Time-out` for every request, and
-all TDC downloads route through it. This is a server-side outage, not a local
-problem. `scripts/download_data.py` validates its output and fails loudly;
+The Harvard Dataverse API returned `504`/`502` for every request, and all TDC
+downloads route through it. It recovered long enough to fetch the 54,432,102-byte
+file, which is now on disk; the API has since returned `503`, so
+**do not delete `data/bindingdb_kd.tab`** - it may not be re-downloadable soon.
+The outage was server-side, not a local problem. `scripts/download_data.py` validates its output and fails loudly;
 **TDC itself does not check HTTP responses and will write an error page to disk
 as the dataset**, which is exactly what happened on the first attempt (a
 132-byte HTML page saved as `bindingdb_kd.tab`, with the progress bar at 100%).
@@ -141,10 +143,12 @@ curl.exe -o NUL -w "%{http_code}" -L https://dataverse.harvard.edu/api/info/vers
 
 ### Open questions
 
-- **TDC label units are unverified.** The pKd conversion formula is deliberately
-  not written anywhere yet, because confirming the units means reading TDC's
-  documentation rather than assuming. Do that before converting anything.
-- **Duplicate-pair handling is undecided**, pending sight of the real data.
+- ~~**TDC label units are unverified.**~~ **Settled:** nanomolar, asserted by
+  TDC's own `tdc/utils/label.py::convert_y_unit`. Conversion used is
+  `pKd = -log10(Kd * 1e-9)`, computed directly - not TDC's pseudocount version.
+- ~~**Duplicate-pair handling is undecided.**~~ **Settled:** see the log.
+- **The 10 uM spike is undecided** and blocks M2.
+- **Implausibly tight values (6 pairs above pKd 12) are undecided.**
 - **MMseqs2 vs the 3-mer approximation has not been compared on real
   sequences.** Both recover the synthetic fixture's families exactly, but that
   fixture has no indels or remote homologs. See `docs/splits.md`.

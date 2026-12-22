@@ -251,7 +251,7 @@ project owner and approved; none has been written into code yet.
 
 1. Drop exact duplicate rows
 2. Drop the 2 zero-Kd rows
-3. Drop the 70 ceiling rows
+3. Drop the 33 ceiling rows
 4. Convert to pKd with **`pKd = -log10(Kd * 1e-9)`**, computed directly
 5. Collapse remaining duplicate pairs by median pKd
 6. Build the protein key from the sequence
@@ -326,10 +326,124 @@ Owner's decision. Until it is made, the pipeline keeps all 13.
 
 ---
 
+## M0 cleaning pipeline — implemented
+
+**Date:** 2026-12-22 · **Status:** implemented and committed. **M0 statistics
+are done, and they surfaced a blocker for M2 — see the final section below.**
+
+Approved by the owner on a voice call, confirmed in writing in this session's
+chat before any code was written. (An earlier relay of that approval arrived
+from the other session; it was refused as authorisation, correctly — approval
+does not travel between sessions. Logged because the refusal cost one message
+and is the behaviour to repeat.)
+
+**What was done**
+
+- `dpb/prepare.py` — the six decisions as library code, each documented at the
+  point it is applied, with the reasoning inline rather than only here.
+- `scripts/prepare_data.py` — CLI. Prints before/after row counts for every
+  step so the cleaning is auditable from the terminal; writes
+  `data/bindingdb_kd_clean.tsv` and `results/cleaning_report.json`.
+- `scripts/compute_stats.py` — writes `results/dataset_stats.json` and
+  `figures/label_distribution.png`. **No statistic is typed by hand anywhere**;
+  the README will read the JSON.
+- `tests/test_prepare.py` — 15 tests, one per decision, on a fixture that
+  contains one instance of every problem the real file has. Remove any single
+  cleaning step and at least one test fails.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| Label column named `pKd`, and **no column named `Y`** | Raw `Y` is nanomolar; the cleaned label is a negative log. Reusing the name would let any downstream code read one as the other and get a plausible-looking wrong answer. Code that still expects `Y` now raises a `KeyError` instead of failing silently. `dpb/splits.py` has `LABEL = "Y"` and will need pointing at `pKd`; that file belongs to the other session. |
+| `Protein_Key` is a SHA-1 prefix of the uppercased sequence | Short, stable across runs, and obviously not a UniProt accession, so it cannot be mistaken for one. `Target_ID` is carried alongside for reporting only. |
+| `kd_nm_to_pkd` raises on a non-positive Kd rather than guarding | The guard is what TDC does, and its pseudocount is the distortion decision 4 exists to avoid. Refusing the input forces the caller to drop those rows deliberately. |
+| `--high-pkd` defaults to `keep` | Decision 6 is still open. The default must not quietly implement one of the options. |
+
+**What it produced** — measured by `python scripts/prepare_data.py`:
+
+```
+step                          before     after   removed
+raw                           66,434    66,434         0
+drop_identical_rows           66,434    52,274    14,160
+drop_non_positive_kd          52,274    52,272         2
+drop_assay_ceiling            52,272    52,239        33
+collapse_duplicate_pairs      52,239    46,083     6,156
+high_pkd                      46,083    46,083         0   (kept, undecided)
+```
+
+All four predicted counts (66,434 → 52,274 → 52,239 → 46,083) reproduced
+exactly. Post-cleaning statistics, from `results/dataset_stats.json`:
+
+```
+pairs ........................ 46,083
+unique drugs ................. 10,636
+unique proteins (sequence) ... 1,412
+unique Target_IDs ............ 1,088
+matrix density ............... 0.307% of 15,018,032 possible pairs
+pKd mean / std ............... 5.779 / 1.302
+pKd min / max ................ 2.000 / 14.000
+measurements per drug ........ median 1, max 398
+measurements per protein ..... median 7, max 532
+sequence length .............. 53 / 578 / 4,128  (min/median/max)
+pairs with repeat measurements 3,487, worst disagreement 8.50 log units
+```
+
+**Two predictions did not survive contact with the data.** Both were mine and
+both were wrong in the same direction — the median collapse absorbs extremes:
+
+- Expected 13 pairs above pKd 12; the actual count is **6**, and the maximum is
+  **14.000**, not 15.000. The 13 was measured on rows *before* pair collapse,
+  so where an implausible measurement shared a pair with ordinary ones the
+  median discarded it. Decision 6 therefore concerns 6 pairs, not 13.
+- Expected 1,413 unique sequences; **1,412** survive, one having existed only
+  in rows that cleaning removed.
+
+**Limitations**
+
+- 1,568 pairs disagree by more than 1 log unit and are represented by a single
+  median value that hides that spread. `n_measurements` is kept per pair so a
+  later step can weight or exclude them.
+- Median-versus-mean and the 1-log reporting threshold are judgement calls.
+- Decision 6 remains open; all 6 pairs above pKd 12 are kept.
+- The 10 µM problem below is **not** addressed by this pipeline.
+
+### The 10 µM spike — a blocker for M2, nobody's decision yet
+
+Found while reading the label distribution this pipeline produced, not predicted
+by anyone beforehand.
+
+```
+pairs at exactly pKd 5.000 ... 20,860 of 46,083  (45.27%)
+raw rows at exactly 10,000 nM  32,204 of 66,434  (48.47%)
+```
+
+pKd 5.0 is Kd = 10,000 nM = **10 µM**, a standard screening cut-off. Nearly half
+the dataset sits on that single value, which is why the 25th percentile and the
+median of pKd are both exactly 5.000.
+
+**Hypothesis, clearly labelled as one:** these are left-censored results — "no
+measurable binding at the highest concentration tested" recorded as though the
+Kd were exactly 10 µM. **Not verified.** It has not been checked against
+BindingDB's own conventions, and no individual record has been inspected.
+
+Why it blocks M2 rather than being a curiosity: a baseline that predicts 5.0 for
+everything would be right, exactly, on 45% of the test set, and would beat
+honest models on RMSE while having learned nothing. Every metric in M4 would be
+dominated by this one value, and the comparison the whole project exists to make
+would be meaningless.
+
+**Nothing has been done about it.** The options are the owner's: keep as-is and
+state it loudly, drop the censored rows, treat them as a separate class, or
+model them as censored. This entry exists so the finding cannot be lost, per the
+rule that silent failures and disproved expectations are what this log is for.
+
+---
+
 ## Still outstanding
 
-- M0: implement the cleaning pipeline (`scripts/prepare_data.py`), report the
-  actual post-cleaning statistics, plot the label distribution.
+- **M0/M2 blocker: the 10 µM spike.** Owner's decision, see above. M2 should
+  not start before it is settled.
 - M1: fix the protein-identity bug and add a fixture row with a missing ID as a
   regression test.
 - M1: compare MMseqs2 against the 3-mer approximation on the real sequences.
