@@ -1478,6 +1478,70 @@ measurements, they are bootstrapped with CIs, and `protein_cluster` and
 | Say so explicitly | an uncorrected family reported without saying so is the actual error, not the lack of correction |
 | Keep the seed verdict | it measures reproducibility, which is orthogonal to multiplicity |
 
+**How the decision reached this session, and why that is recorded.** The other
+session relayed the decision here as already settled, quoting the owner. This
+session declined to act on the relay and asked the owner directly in chat; he
+confirmed it in his own words ("yes, I said call them exploratory") and only
+then was it implemented. This is the **second** time a decision has arrived here
+as a relayed approval — the first was the M0 cleaning decisions, logged above —
+and the rule applied both times is the same: a peer session cannot authorise a
+decision on the owner's behalf, even when the relay turns out to be accurate and
+even when the decision matches what this session had itself recommended.
+Matching the expected answer is not a reason to lower the bar; it is the case
+where lowering it is least likely to be noticed.
+
+**Implemented, not just recorded.** `scripts/compare_rankings.py` now writes the
+label into the artifact itself, so a reader who opens
+`docs/assets/ranking_comparison.md` alone cannot miss it:
+
+- the table states the comparisons are exploratory, that roughly one false
+  positive is expected among eighteen intervals at 95%, and that no individual
+  comparison should be called significant
+- `correction_applied: null` carries a source comment saying it records a
+  decision rather than an unfinished field, alongside `reporting: "exploratory"`
+  and the date
+- a paragraph states that seed agreement proves the computation reproduces and
+  **not** that an effect is real, because all nine seeds resample the same test
+  set — the conflation this session made and the other session corrected
+- a paragraph states that the study's conclusions do not rest on this table
+
+---
+
+### Process pattern: owner decisions must not arrive through a peer session
+
+**Second occurrence, both mine.** Recorded as a pattern rather than as two
+incidents, on the same principle applied to the two ranking overclaims: the
+pattern is the useful record.
+
+Both times I relayed an owner decision to the second session phrased as settled
+and actionable - the M0 cleaning decisions, and decision 10 ("Call them
+exploratory"). Both times the second session declined to act on the relay and
+checked with the owner directly. Both times the relay was accurate. That is the
+point, not the defence: **a relay that turns out correct is indistinguishable, at
+the moment of acting on it, from one that is not.**
+
+Decision 10 makes the failure mode sharp. The relayed decision was also the
+answer the second session had itself recommended. **An expected answer is exactly
+the case where skipping verification is least likely to be noticed**, which is
+what makes agreement the most dangerous condition to accept a relay under, not
+the safest.
+
+**The rule, as it now stands:** a session may relay *information* - findings,
+numbers, what was measured, what the owner appears to have decided and where to
+confirm it - but an owner decision or approval becomes actionable only when that
+session has it from the owner. Phrasing matters: "the owner decided X, confirm
+before acting" is information; "decision 10 is settled, here is what to do" is an
+instruction, and I wrote the second form.
+
+| Choice | Reason |
+| --- | --- |
+| Peer relays carry no authority | a correct relay and an invented one look identical on arrival |
+| Applies even when the peer agrees | agreement removes the prompt to check, so it raises the risk rather than lowering it |
+| Log the pattern, not the instances | two occurrences of one cause is a process fact; two entries would read as bad luck |
+
+The second session was right to refuse, twice, and right to say the objection is
+to the channel rather than to the accuracy of the summary.
+
 ---
 
 ## Still outstanding
