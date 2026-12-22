@@ -9,7 +9,16 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from dpb.protein_clusters import cluster_sequences, jaccard, kmer_set
+from dpb.protein_clusters import (
+    MMseqsUnavailableError,
+    cluster_proteins,
+    cluster_sequences,
+    cluster_sequences_mmseqs,
+    jaccard,
+    kmer_set,
+    mmseqs_available,
+    mmseqs_description,
+)
 from dpb.scaffolds import ACYCLIC, InvalidSmilesError, murcko_scaffold, scaffold_groups
 
 
@@ -96,3 +105,95 @@ class TestProteinClustering:
         mapping = dict(zip(protein_table["Target_ID"], protein_table["Target"]))
         with pytest.raises(ValueError):
             cluster_sequences(mapping, threshold=0.0)
+
+
+needs_mmseqs = pytest.mark.skipif(
+    not mmseqs_available(), reason=f"MMseqs2 unavailable ({mmseqs_description()})"
+)
+
+
+@pytest.mark.slow
+class TestMMseqsClustering:
+    """Real alignment-based clustering, skipped cleanly when MMseqs2 is absent."""
+
+    @needs_mmseqs
+    def test_recovers_the_built_families(self, protein_table, mmseqs_cluster_of):
+        """The strongest check available: we know the true answer is 6 families."""
+        for family, group in protein_table.groupby("true_family"):
+            clusters = {mmseqs_cluster_of[pid] for pid in group["Target_ID"]}
+            assert len(clusters) == 1, f"MMseqs2 split family {family!r}: {clusters}"
+
+        n_families = protein_table["true_family"].nunique()
+        assert len(set(mmseqs_cluster_of.values())) == n_families
+
+    @needs_mmseqs
+    def test_every_protein_is_assigned(self, protein_sequences, mmseqs_cluster_of):
+        assert set(mmseqs_cluster_of) == set(protein_sequences)
+
+    @needs_mmseqs
+    def test_labels_are_stable_across_runs(self, protein_sequences, mmseqs_cluster_of):
+        """A second run must reproduce the first exactly."""
+        assert cluster_sequences_mmseqs(protein_sequences) == mmseqs_cluster_of
+
+    @needs_mmseqs
+    def test_ids_with_awkward_characters_survive(self):
+        """Surrogate FASTA names must protect IDs containing spaces or pipes."""
+        mapping = {
+            "sp|P001|WEIRD NAME": "ACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWY" * 2,
+            "another id": "WYTVSRQPNMLKIHGFEDCAWYTVSRQPNMLKIHGFEDCA" * 2,
+        }
+        assignment = cluster_sequences_mmseqs(mapping)
+        assert set(assignment) == set(mapping)
+
+    @needs_mmseqs
+    def test_approximation_and_mmseqs_agree_on_this_fixture(
+        self, protein_sequences, mmseqs_cluster_of
+    ):
+        """Both must recover the same families here, by construction.
+
+        Agreement on a fixture this clean says nothing about agreement on real
+        BindingDB sequences, where indels and remote homologs are the hard part.
+        """
+        approximate = cluster_sequences(protein_sequences)
+        exact = mmseqs_cluster_of
+
+        def partition(assignment):
+            groups: dict[int, frozenset[str]] = {}
+            for pid, label in assignment.items():
+                groups.setdefault(label, set()).add(pid)
+            return {frozenset(members) for members in groups.values()}
+
+        assert partition(approximate) == partition(exact)
+
+
+@pytest.mark.slow
+class TestClusterProteinsEntryPoint:
+    def test_auto_picks_the_best_available_method(self, protein_sequences):
+        """One MMseqs2 run covering both the method choice and the flag."""
+        result = cluster_proteins(protein_sequences, method="auto")
+        if mmseqs_available():
+            assert result.method == "mmseqs"
+            assert not result.is_approximation
+            assert "APPROXIMATION" not in result.details
+        else:
+            assert result.method == "kmer"
+            assert result.is_approximation
+
+    def test_kmer_is_flagged_as_an_approximation(self, protein_sequences):
+        result = cluster_proteins(protein_sequences, method="kmer")
+        assert result.is_approximation
+        assert "APPROXIMATION" in result.details
+
+    def test_explicit_mmseqs_never_silently_downgrades(self, protein_sequences, monkeypatch):
+        """method='mmseqs' must raise, not quietly fall back to the approximation."""
+        monkeypatch.setattr("dpb.protein_clusters.mmseqs_available", lambda: False)
+        with pytest.raises(MMseqsUnavailableError):
+            cluster_proteins(protein_sequences, method="mmseqs")
+
+    def test_unknown_method_raises(self, protein_sequences):
+        with pytest.raises(ValueError, match="auto, mmseqs or kmer"):
+            cluster_proteins(protein_sequences, method="blast")
+
+    def test_records_cluster_count(self, protein_table, protein_sequences):
+        result = cluster_proteins(protein_sequences, method="kmer")
+        assert result.n_clusters == protein_table["true_family"].nunique()

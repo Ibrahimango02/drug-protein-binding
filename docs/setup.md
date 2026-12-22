@@ -87,3 +87,25 @@ curl.exe -o NUL -w "%{http_code}" -L https://dataverse.harvard.edu/api/info/vers
 
 `200` means healthy. `504` means the Dataverse API is down and the only correct
 action is to wait and retry.
+
+## MMseqs2 (optional, for split (f))
+
+Real alignment-based protein clustering. Optional: without it the splits still
+run on the documented 3-mer approximation and the MMseqs2 tests skip.
+
+Linux/macOS:
+
+```bash
+sudo apt-get install mmseqs2     # or: brew install mmseqs2
+```
+
+Windows, through WSL:
+
+```powershell
+wsl -d Ubuntu-24.04 -u root -e bash -lc "apt-get update && apt-get install -y mmseqs2"
+```
+
+Verified here: `mmseqs2 15-6f452+ds-2` at `/usr/bin/mmseqs` in `Ubuntu-24.04`.
+The code finds it automatically, on PATH or in any WSL distribution. Note the
+default WSL distribution on this machine is `docker-desktop`, which has no
+shell; the probe skips it.

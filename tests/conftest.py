@@ -130,6 +130,32 @@ def scaffold_of(drug_table: pd.DataFrame) -> dict[str, str]:
 
 @pytest.fixture(scope="session")
 def cluster_of(protein_table: pd.DataFrame) -> dict[str, int]:
+    """Cluster labels for the split tests.
+
+    Deliberately the fast in-process method, not MMseqs2: the split tests care
+    only that they are handed *some* valid grouping, and keeping them free of an
+    external process keeps the suite at a fraction of a second. MMseqs2 itself is
+    tested directly in test_grouping.py.
+    """
     from dpb.protein_clusters import cluster_sequences
 
     return cluster_sequences(dict(zip(protein_table["Target_ID"], protein_table["Target"])))
+
+
+@pytest.fixture(scope="session")
+def protein_sequences(protein_table: pd.DataFrame) -> dict[str, str]:
+    return dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+
+
+@pytest.fixture(scope="session")
+def mmseqs_cluster_of(protein_sequences: dict[str, str]) -> dict[str, int]:
+    """One shared MMseqs2 run for the whole session.
+
+    Each call shells out to WSL, which is slow to start, so tests that need the
+    same clustering share this rather than invoking MMseqs2 repeatedly.
+    """
+    from dpb.protein_clusters import cluster_sequences_mmseqs, mmseqs_available
+
+    if not mmseqs_available():
+        pytest.skip("MMseqs2 unavailable")
+    return cluster_sequences_mmseqs(protein_sequences)

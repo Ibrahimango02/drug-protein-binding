@@ -25,26 +25,57 @@ drug and its protein land in the same bucket. A pair joining a *training* drug t
 a *test* protein belongs to neither set and must be thrown away. The count is
 reported, never hidden (`Split.dropped`, `Split.kept_fraction`).
 
-## MMseqs2 was not used
+## Protein clustering: MMseqs2, with a fallback
 
-Split (f) should cluster proteins by true sequence alignment, with MMseqs2.
-MMseqs2 does not install easily on this machine: absent from PATH, no
-conda/mamba, and no PyPI package (upstream ships Linux/macOS binaries only).
+Split (f) groups proteins by sequence similarity. Two methods are implemented,
+and every result records **which one produced it** (`ClusteringResult.method`).
 
-**Split (f) therefore uses a documented approximation:** greedy incremental
-clustering on 3-mer Jaccard similarity, threshold 0.5. See
-`dpb/protein_clusters.py` for the full limitations. In short, it has no gaps, no
-substitution matrix, is order-blind, and **its threshold is not calibrated to
-percent sequence identity** - a 0.5 Jaccard score does not mean 50% identity.
+### MMseqs2 (preferred)
 
-Direction of the error matters more than its size. This clusters more loosely
-than MMseqs2 would, so some related proteins stay in separate clusters and some
-leakage survives. Any leakage it fails to remove makes the "new protein" results
-look **better** than the truth, never worse. Every reported number from split (f)
-carries that caveat.
+`mmseqs easy-cluster --min-seq-id 0.3 -c 0.8` - true alignment-based clustering
+with a real percent-identity threshold. 30% identity is the conventional remote
+homology line in drug-target benchmarks; 80% coverage stops a short fragment
+being called similar to a long protein on the strength of one domain.
 
-WSL is installed on this machine, so a real MMseqs2 run is possible later. It was
-not done because it would make reproducing this repo considerably heavier.
+MMseqs2 ships Linux/macOS binaries only, so on Windows it is reached through
+WSL. `mmseqs_available()` finds it either natively on PATH or inside any WSL
+distribution, so the code is portable without the caller doing anything.
+
+Installed here as Ubuntu's `mmseqs2` package (version 15-6f452+ds-2) inside the
+`Ubuntu-24.04` WSL distribution - an apt package rather than a downloaded
+binary. Note that the default WSL distribution on this machine is
+`docker-desktop`, which has no shell at all; the probe skips it automatically.
+
+### 3-mer Jaccard (fallback, an approximation)
+
+Used only when MMseqs2 is absent. `cluster_proteins(method="auto")` prefers
+MMseqs2 and falls back to this; `method="mmseqs"` raises rather than silently
+downgrading, for results that must not be approximate.
+
+Its limitations, in short: no gaps, no substitution matrix, order-blind, and
+**the threshold is not calibrated to percent sequence identity** - a 0.5 Jaccard
+score does not mean 50% identity. Full detail in `dpb/protein_clusters.py`.
+
+Direction of the error matters more than its size: it clusters more loosely, so
+some related proteins stay in separate clusters and some leakage survives.
+Leakage it fails to remove makes "new protein" results look **better** than the
+truth, never worse. Any number produced by this method carries that caveat, and
+`ClusteringResult.is_approximation` marks it.
+
+### Reproducing without WSL
+
+The repo never hard-requires MMseqs2. Without it, split (f) still runs on the
+approximation, the MMseqs2 tests skip rather than fail, and the README must say
+which method produced the reported numbers.
+
+### A planned comparison, not yet run
+
+Once the real sequences are available, both methods will be run on them and
+compared: how many clusters each finds, and how far the new-protein score moves.
+That measures what the shortcut would have cost, instead of assuming. On the
+synthetic fixture both recover the 6 built families exactly, but that fixture
+has no indels and no remote homologs, which are precisely the hard cases - so it
+is evidence the code works, **not** evidence the methods agree on real data.
 
 ## Splits refuse to return an empty bucket
 
@@ -63,7 +94,14 @@ to whichever bucket is furthest below its target **pair** count.
 
 ## Tests
 
-`pytest` - 63 tests, about 0.2 s, no download required.
+`pytest` - 73 tests, no download required. 63 of them run in about 0.2 s; the 10
+MMseqs2 tests shell out to WSL and dominate the runtime, so they are marked
+`slow`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest                 # all 73, ~90 s
+.\.venv\Scripts\python.exe -m pytest -m "not slow"   # 63, ~5 s
+```
 
 The leakage tests run on a synthetic fixture (`tests/conftest.py`): 24 drugs in 8
 known scaffold families, 18 proteins in 6 known sequence families. This is

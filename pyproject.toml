@@ -3,3 +3,6 @@
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "slow: shells out to MMseqs2 (via WSL on Windows); run with -m 'not slow' to skip",
+]
