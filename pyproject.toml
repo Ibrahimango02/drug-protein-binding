@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# Makes `dpb` importable in tests without installing the package.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
