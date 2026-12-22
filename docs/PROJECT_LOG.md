@@ -427,11 +427,43 @@ measurable binding at the highest concentration tested" recorded as though the
 Kd were exactly 10 µM. **Not verified.** It has not been checked against
 BindingDB's own conventions, and no individual record has been inspected.
 
-Why it blocks M2 rather than being a curiosity: a baseline that predicts 5.0 for
-everything would be right, exactly, on 45% of the test set, and would beat
-honest models on RMSE while having learned nothing. Every metric in M4 would be
-dominated by this one value, and the comparison the whole project exists to make
-would be meaningless.
+Why it blocks M2 rather than being a curiosity — **the first version of this
+entry gave the wrong reason; see the correction below.** The spike distorts M4
+in three measurable ways:
+
+- **The metrics measure the wrong skill.** Half the benchmark is a single
+  censored value, so a model is largely rewarded for telling "10 µM screening
+  negative" apart from "real measurement" — a near-binary task — rather than for
+  predicting affinity, which is what this project claims to compare.
+- **Headline RMSE is flattered.** On the 25,223 pairs *not* at 5.0, mean/std is
+  6.423/1.477 and the best possible constant scores RMSE 1.4769, against 1.3021
+  across the whole set. The mass at 5.0 makes every model look better than it is
+  on genuine measurements.
+- **Rank metrics are capped.** Spearman is undefined for a constant predictor,
+  and a 45% tie group limits the attainable correlation — which hits M4's
+  Spearman and Pearson columns directly.
+
+#### Correction: "a constant 5.0 baseline would beat honest models" was wrong
+
+First logged as: a baseline predicting 5.0 everywhere would be exactly right on
+45% of the test set and would therefore beat honest models on RMSE. **That does
+not follow, and the numbers disprove it.** Measured on the cleaned table:
+
+```
+RMSE predicting the mean (5.779) ... 1.3021
+RMSE predicting 5.0 everywhere ..... 1.5173
+```
+
+Predicting 5.0 is *worse*, and necessarily so: the mean minimises squared error
+by construction, so no other constant can beat it there. The error was reasoning
+from "right on 45% of rows" straight to "wins on a squared-error metric" without
+checking — the mode and the mean are not the same number here, and only the mean
+is optimal for RMSE. Raised by the other session and reproduced here exactly,
+including 1.4769 on the non-5.0 subset.
+
+The blocker stands; only the mechanism changed. Recorded rather than edited
+away, because reasoning that looked obvious and was wrong is the most useful
+kind of entry this log holds.
 
 **Nothing has been done about it.** The options are the owner's: keep as-is and
 state it loudly, drop the censored rows, treat them as a separate class, or
@@ -440,9 +472,9 @@ rule that silent failures and disproved expectations are what this log is for.
 
 ---
 
-## M1 follow-up � protein identity bug fixed, real split numbers, clustering compared
+## M1 follow-up — protein identity bug fixed, real split numbers, clustering compared
 
-**Date:** 2026-12-22 � **Status:** done. 91 tests pass.
+**Date:** 2026-12-22 · **Status:** done. 91 tests pass.
 
 **What was done**
 
@@ -467,7 +499,7 @@ rule that silent failures and disproved expectations are what this log is for.
 | Put the missing-ID case in the fixture | This was the gap that let the bug reach `main`. The existing partition tests caught it the moment the fixture contained such a row - seven tests failed immediately, including pair keys colliding because `None` is not a unique identifier. |
 | Keep `TARGET_ID` defined rather than delete it | It is still wanted for reporting and for joining back to UniProt. Deleting it would invite someone to re-derive it and group on it again. |
 
-**Real per-split retention** � the M1 deliverable that was blocked until the
+**Real per-split retention** — the M1 deliverable that was blocked until the
 data arrived. Seed 20251222, 46,083 cleaned pairs, 5,090 scaffolds, 692 protein
 clusters:
 
