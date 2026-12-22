@@ -64,7 +64,9 @@ class TestProteinClustering:
         assert jaccard(kmer_set(seq), kmer_set(seq)) == 1.0
 
     def test_unrelated_sequences_score_low(self, protein_table: pd.DataFrame):
-        founders = protein_table[protein_table["Target_ID"].str.endswith("_0")]
+        founders = protein_table[protein_table["true_family"].notna() & protein_table["Protein_Key"].isin(
+            protein_table.groupby("true_family")["Protein_Key"].first()
+        )]
         sequences = list(founders["Target"])
         for i, a in enumerate(sequences):
             for b in sequences[i + 1 :]:
@@ -72,14 +74,14 @@ class TestProteinClustering:
 
     def test_family_members_cluster_together(self, protein_table, cluster_of):
         for family, group in protein_table.groupby("true_family"):
-            clusters = {cluster_of[pid] for pid in group["Target_ID"]}
+            clusters = {cluster_of[pid] for pid in group["Protein_Key"]}
             assert len(clusters) == 1, (
                 f"family {family!r} split across clusters {clusters}"
             )
 
     def test_families_land_in_separate_clusters(self, protein_table, cluster_of):
         per_family = {
-            family: cluster_of[group["Target_ID"].iloc[0]]
+            family: cluster_of[group["Protein_Key"].iloc[0]]
             for family, group in protein_table.groupby("true_family")
         }
         assert len(set(per_family.values())) == len(per_family), (
@@ -87,22 +89,22 @@ class TestProteinClustering:
         )
 
     def test_clustering_is_deterministic(self, protein_table: pd.DataFrame):
-        mapping = dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+        mapping = dict(zip(protein_table["Protein_Key"], protein_table["Target"]))
         assert cluster_sequences(mapping) == cluster_sequences(mapping)
 
     def test_clustering_is_order_independent(self, protein_table: pd.DataFrame):
         """Sorted internal order means input dict order must not matter."""
-        mapping = dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+        mapping = dict(zip(protein_table["Protein_Key"], protein_table["Target"]))
         reversed_mapping = dict(reversed(list(mapping.items())))
         assert cluster_sequences(mapping) == cluster_sequences(reversed_mapping)
 
     def test_threshold_one_isolates_distinct_sequences(self, protein_table: pd.DataFrame):
-        mapping = dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+        mapping = dict(zip(protein_table["Protein_Key"], protein_table["Target"]))
         clusters = cluster_sequences(mapping, threshold=1.0)
         assert len(set(clusters.values())) == len(mapping)
 
     def test_invalid_threshold_raises(self, protein_table: pd.DataFrame):
-        mapping = dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+        mapping = dict(zip(protein_table["Protein_Key"], protein_table["Target"]))
         with pytest.raises(ValueError):
             cluster_sequences(mapping, threshold=0.0)
 
@@ -120,7 +122,7 @@ class TestMMseqsClustering:
     def test_recovers_the_built_families(self, protein_table, mmseqs_cluster_of):
         """The strongest check available: we know the true answer is 6 families."""
         for family, group in protein_table.groupby("true_family"):
-            clusters = {mmseqs_cluster_of[pid] for pid in group["Target_ID"]}
+            clusters = {mmseqs_cluster_of[pid] for pid in group["Protein_Key"]}
             assert len(clusters) == 1, f"MMseqs2 split family {family!r}: {clusters}"
 
         n_families = protein_table["true_family"].nunique()

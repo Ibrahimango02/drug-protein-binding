@@ -14,14 +14,16 @@ import pytest
 from dpb.splits import (
     DRUG_ID,
     SPLIT_KINDS,
-    TARGET_ID,
+    PROTEIN_KEY,
     Split,
     build_all_splits,
     build_split,
 )
 
 SEED = 20251222
-PAIR_KEY = [DRUG_ID, TARGET_ID]
+# Pairs are identified by the protein KEY, not Target_ID: Target_ID is missing
+# on some rows, so keys built from it collide into one.
+PAIR_KEY = [DRUG_ID, PROTEIN_KEY]
 
 
 def pair_keys(frame: pd.DataFrame) -> set[tuple[str, str]]:
@@ -109,16 +111,16 @@ class TestNoLeakage:
 
     def test_new_protein_holds_out_every_test_protein(self, all_splits):
         split = all_splits["new_protein"]
-        assert not entities(split.test, TARGET_ID) & entities(split.train, TARGET_ID)
-        assert not entities(split.test, TARGET_ID) & entities(split.valid, TARGET_ID)
-        assert not entities(split.valid, TARGET_ID) & entities(split.train, TARGET_ID)
+        assert not entities(split.test, PROTEIN_KEY) & entities(split.train, PROTEIN_KEY)
+        assert not entities(split.test, PROTEIN_KEY) & entities(split.valid, PROTEIN_KEY)
+        assert not entities(split.valid, PROTEIN_KEY) & entities(split.train, PROTEIN_KEY)
 
     def test_both_new_holds_out_drug_and_protein(self, all_splits):
         split = all_splits["both_new"]
         assert not entities(split.test, DRUG_ID) & entities(split.train, DRUG_ID)
-        assert not entities(split.test, TARGET_ID) & entities(split.train, TARGET_ID)
+        assert not entities(split.test, PROTEIN_KEY) & entities(split.train, PROTEIN_KEY)
         assert not entities(split.test, DRUG_ID) & entities(split.valid, DRUG_ID)
-        assert not entities(split.test, TARGET_ID) & entities(split.valid, TARGET_ID)
+        assert not entities(split.test, PROTEIN_KEY) & entities(split.valid, PROTEIN_KEY)
 
     def test_scaffold_split_shares_no_scaffold(self, all_splits, scaffold_of):
         split = all_splits["scaffold"]
@@ -136,16 +138,16 @@ class TestNoLeakage:
 
     def test_protein_cluster_split_shares_no_cluster(self, all_splits, cluster_of):
         split = all_splits["protein_cluster"]
-        train = groups(split.train, TARGET_ID, cluster_of)
-        valid = groups(split.valid, TARGET_ID, cluster_of)
-        test = groups(split.test, TARGET_ID, cluster_of)
+        train = groups(split.train, PROTEIN_KEY, cluster_of)
+        valid = groups(split.valid, PROTEIN_KEY, cluster_of)
+        test = groups(split.test, PROTEIN_KEY, cluster_of)
         assert not test & train, f"cluster shared by train and test: {test & train}"
         assert not test & valid
         assert not valid & train
 
     def test_protein_cluster_split_also_holds_out_the_proteins(self, all_splits):
         split = all_splits["protein_cluster"]
-        assert not entities(split.test, TARGET_ID) & entities(split.train, TARGET_ID)
+        assert not entities(split.test, PROTEIN_KEY) & entities(split.train, PROTEIN_KEY)
 
 
 # --------------------------------------------------------------------------
@@ -156,7 +158,7 @@ class TestRandomSplitLeaksOnPurpose:
         """If this ever passes as 'clean', the leakage checks are broken."""
         split = all_splits["random"]
         shared_drugs = entities(split.test, DRUG_ID) & entities(split.train, DRUG_ID)
-        shared_proteins = entities(split.test, TARGET_ID) & entities(split.train, TARGET_ID)
+        shared_proteins = entities(split.test, PROTEIN_KEY) & entities(split.train, PROTEIN_KEY)
         assert shared_drugs, "random split should leak drugs; leakage check is suspect"
         assert shared_proteins, "random split should leak proteins; check is suspect"
 
@@ -224,6 +226,31 @@ class TestInputValidation:
                 pairs, "scaffold", SEED, scaffold_of=one_scaffold_per_third,
                 fractions=(0.9, 0.05, 0.05),
             )
+
+    def test_missing_protein_key_raises_instead_of_dropping_rows(self, pairs):
+        """Regression test for the bug that reached main.
+
+        Proteins were keyed on Target_ID, which is absent on 7.4% of real rows.
+        pandas groupby discards NaN keys silently, so those rows vanished from
+        every bucket at once. Splitting must refuse the input instead.
+        """
+        broken = pairs.copy()
+        broken.loc[broken.index[:5], PROTEIN_KEY] = None
+        with pytest.raises(ValueError, match="no Protein_Key"):
+            build_split(broken, "new_protein", SEED)
+
+    def test_missing_drug_id_raises_too(self, pairs):
+        broken = pairs.copy()
+        broken.loc[broken.index[:5], DRUG_ID] = None
+        with pytest.raises(ValueError, match="no Drug_ID"):
+            build_split(broken, "both_new", SEED)
+
+    def test_rows_without_target_id_are_still_split(self, pairs):
+        """The fixture has proteins with no Target_ID; none may be lost."""
+        assert pairs["Target_ID"].isna().any(), "fixture must cover the missing-ID case"
+        split = build_split(pairs, "new_protein", SEED)
+        total = sum(split.sizes.values())
+        assert total == len(pairs), f"{len(pairs) - total} rows disappeared"
 
     def test_missing_group_for_a_drug_raises(self, pairs):
         partial = {did: "scaf" for did in list(pairs[DRUG_ID].unique())[:-1]}

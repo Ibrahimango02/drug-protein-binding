@@ -88,14 +88,23 @@ def drug_table() -> pd.DataFrame:
 @pytest.fixture(scope="session")
 def protein_table() -> pd.DataFrame:
     """One row per protein: Target_ID, sequence, and its true family."""
-    rows = [
-        {
-            "Target_ID": pid,
-            "Target": sequence,
-            "true_family": pid.rsplit("_", 1)[0],
-        }
-        for pid, sequence in _make_protein_families().items()
-    ]
+    import hashlib
+
+    rows = []
+    for index, (pid, sequence) in enumerate(_make_protein_families().items()):
+        rows.append(
+            {
+                # Every third protein deliberately has NO Target_ID, mirroring
+                # the 7.4% of real BindingDB rows that carry a sequence but no
+                # UniProt accession. The absence of this case in the original
+                # fixture is what let the Target_ID keying bug reach main: the
+                # partition tests would have caught it immediately.
+                "Target_ID": None if index % 3 == 2 else pid,
+                "Target": sequence,
+                "Protein_Key": hashlib.sha1(sequence.upper().encode()).hexdigest()[:12],
+                "true_family": pid.rsplit("_", 1)[0],
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -115,6 +124,7 @@ def pairs(drug_table: pd.DataFrame, protein_table: pd.DataFrame) -> pd.DataFrame
                     "Drug": drug["Drug"],
                     "Target_ID": protein["Target_ID"],
                     "Target": protein["Target"],
+                    "Protein_Key": protein["Protein_Key"],
                     "Y": float(rng.uniform(4.0, 10.0)),
                 }
             )
@@ -139,12 +149,12 @@ def cluster_of(protein_table: pd.DataFrame) -> dict[str, int]:
     """
     from dpb.protein_clusters import cluster_sequences
 
-    return cluster_sequences(dict(zip(protein_table["Target_ID"], protein_table["Target"])))
+    return cluster_sequences(dict(zip(protein_table["Protein_Key"], protein_table["Target"])))
 
 
 @pytest.fixture(scope="session")
 def protein_sequences(protein_table: pd.DataFrame) -> dict[str, str]:
-    return dict(zip(protein_table["Target_ID"], protein_table["Target"]))
+    return dict(zip(protein_table["Protein_Key"], protein_table["Target"]))
 
 
 @pytest.fixture(scope="session")

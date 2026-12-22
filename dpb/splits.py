@@ -32,8 +32,23 @@ import numpy as np
 import pandas as pd
 
 DRUG_ID = "Drug_ID"
+
+# Proteins are grouped by SEQUENCE, never by Target_ID. 7.4% of raw BindingDB
+# rows have no Target_ID while carrying a sequence, and two sequences arrive
+# under two IDs each - so keying on the ID both discards rows silently
+# (pandas groupby drops NaN keys) and splits one protein into two, which can
+# place the same protein in train and test. That is leakage, in the code written
+# to prevent it. Protein_Key is a hash of the uppercased sequence, added by
+# scripts/prepare_data.py.
+PROTEIN_KEY = "Protein_Key"
+
+# Kept for reporting only. NEVER group on this.
 TARGET_ID = "Target_ID"
-LABEL = "Y"
+
+# The cleaned table's label is pKd, a negative log. The raw TDC column is Y, in
+# nanomolar. They are deliberately different names: reusing one name would let
+# code read a nanomolar value as a log value and get a plausible wrong answer.
+LABEL = "pKd"
 
 DEFAULT_FRACTIONS = (0.7, 0.1, 0.2)
 
@@ -107,6 +122,20 @@ def _validate_non_empty(kind: str, buckets: dict[str, pd.DataFrame], n_groups: i
         )
 
 
+def _require_no_missing_keys(df: pd.DataFrame, column: str) -> None:
+    """Refuse to split when the grouping column has missing values.
+
+    pandas groupby discards NaN keys without a word, so a missing key used to
+    mean rows vanished from every bucket at once - undetectable downstream.
+    """
+    missing = int(df[column].isna().sum())
+    if missing:
+        raise ValueError(
+            f"{missing} rows have no {column}, and grouping would discard them "
+            f"silently. Build the key for every row before splitting."
+        )
+
+
 def _bucket_groups(
     group_sizes: Mapping[Hashable, int],
     fractions: tuple[float, float, float],
@@ -176,6 +205,7 @@ def grouped_split(
     """
     _check_fractions(fractions)
     _require_columns(df, (entity_col,))
+    _require_no_missing_keys(df, entity_col)
 
     if group_of is None:
         groups = df[entity_col]
@@ -216,16 +246,18 @@ def both_new_split(
     reported rather than hidden.
     """
     _check_fractions(fractions)
-    _require_columns(df, (DRUG_ID, TARGET_ID))
+    _require_columns(df, (DRUG_ID, PROTEIN_KEY))
+    _require_no_missing_keys(df, DRUG_ID)
+    _require_no_missing_keys(df, PROTEIN_KEY)
 
     drug_assignment = _bucket_groups(df[DRUG_ID].value_counts().to_dict(), fractions, seed)
     # A different seed for proteins, so drug and protein bucketing are independent.
     protein_assignment = _bucket_groups(
-        df[TARGET_ID].value_counts().to_dict(), fractions, seed + 9973
+        df[PROTEIN_KEY].value_counts().to_dict(), fractions, seed + 9973
     )
 
     drug_dest = df[DRUG_ID].map(drug_assignment)
-    protein_dest = df[TARGET_ID].map(protein_assignment)
+    protein_dest = df[PROTEIN_KEY].map(protein_assignment)
     agree = drug_dest == protein_dest
 
     buckets = {
@@ -252,7 +284,7 @@ def build_split(
     if kind == "new_drug":
         return grouped_split(df, DRUG_ID, seed, kind, None, fractions)
     if kind == "new_protein":
-        return grouped_split(df, TARGET_ID, seed, kind, None, fractions)
+        return grouped_split(df, PROTEIN_KEY, seed, kind, None, fractions)
     if kind == "both_new":
         return both_new_split(df, seed, fractions)
     if kind == "scaffold":
@@ -262,7 +294,7 @@ def build_split(
     if kind == "protein_cluster":
         if cluster_of is None:
             raise ValueError("the protein_cluster split needs cluster_of")
-        return grouped_split(df, TARGET_ID, seed, kind, cluster_of, fractions)
+        return grouped_split(df, PROTEIN_KEY, seed, kind, cluster_of, fractions)
     raise ValueError(f"unknown split kind {kind!r}; expected one of {SPLIT_KINDS}")
 
 

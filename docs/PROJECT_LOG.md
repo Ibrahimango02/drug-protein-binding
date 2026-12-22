@@ -440,6 +440,94 @@ rule that silent failures and disproved expectations are what this log is for.
 
 ---
 
+## M1 follow-up — protein identity bug fixed, real split numbers, clustering compared
+
+**Date:** 2026-12-22 · **Status:** done. 91 tests pass.
+
+**What was done**
+
+- `dpb/splits.py` now groups proteins on `Protein_Key` (hash of the uppercased
+  sequence, supplied by `scripts/prepare_data.py`), not `Target_ID`. `TARGET_ID`
+  remains defined for reporting with an explicit "never group on this" comment.
+- `LABEL` changed from `Y` to `pKd`. The two names are deliberately distinct:
+  raw `Y` is nanomolar and `pKd` is a negative log, so a shared name would let
+  code read one as the other and return a plausible wrong answer.
+- Added `_require_no_missing_keys`: splitting now **raises** when the grouping
+  column contains any missing value, instead of letting pandas `groupby` drop
+  those rows silently.
+- The synthetic fixture now gives every third protein **no `Target_ID`**,
+  mirroring the 7.4% of real rows that carry a sequence but no accession.
+- Ran the splits on the real cleaned table for the first time.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| Raise on a missing grouping key rather than drop or impute | The original failure was silent. A loud failure at split time is recoverable; rows vanishing from every bucket at once is not detectable downstream. |
+| Put the missing-ID case in the fixture | This was the gap that let the bug reach `main`. The existing partition tests caught it the moment the fixture contained such a row - seven tests failed immediately, including pair keys colliding because `None` is not a unique identifier. |
+| Keep `TARGET_ID` defined rather than delete it | It is still wanted for reporting and for joining back to UniProt. Deleting it would invite someone to re-derive it and group on it again. |
+
+**Real per-split retention** — the M1 deliverable that was blocked until the
+data arrived. Seed 20251222, 46,083 cleaned pairs, 5,090 scaffolds, 692 protein
+clusters:
+
+```
+split                train   valid    test  dropped    kept
+random               32258    4608    9217        0   100%
+new_drug             32445    4429    9209        0   100%
+new_protein          32261    4607    9215        0   100%
+both_new             22670     439    1867    21107    54%
+scaffold             32187    4751    9145        0   100%
+protein_cluster      32916    4347    8820        0   100%
+```
+
+### Disproved prediction: both_new retention did NOT collapse
+
+The M1 entry predicted that `both_new` would "retain far less than 53% on the
+real dataset, because the real matrix is 0.4% filled rather than fully crossed."
+
+**Wrong.** Real retention is **54%**, statistically indistinguishable from the
+fixture's 53%.
+
+**Hypothesis for why, not verified:** the real matrix is sparse but extremely
+*lumpy* - a small number of proteins carry a large share of all measurements. A
+pair is likely to involve one of those heavily-measured proteins, so bucket
+agreement is far more probable than uniform sparsity would imply. Sparsity alone
+was the wrong mental model.
+
+Recorded because a prediction that failed is worth more than one that happened
+to hold. The `both_new` validation set is small in absolute terms (439 pairs),
+which is the number that actually constrains tuning there.
+
+### MMseqs2 vs the 3-mer approximation, on real sequences
+
+Previously listed as planned and not run. Run now, on all 1,412 cleaned
+sequences:
+
+```
+MMseqs2 clusters        : 692
+3-mer approx clusters   : 1,086
+groups identical        : 484 of MMseqs2's 692
+protein-cluster test set: 8,820 (MMseqs2) vs 9,180 (3-mer)
+```
+
+On a 400-protein sample (79,800 pairs), the two methods agree on 99.72% of
+pairwise "same cluster?" questions - but that figure is misleading, because
+almost all protein pairs are unrelated and trivially agree. The informative
+number: **of the 319 sampled pairs MMseqs2 groups together, the approximation
+groups only 98.** It misses roughly 69% of the relationships MMseqs2 finds.
+
+This is direct evidence for the direction stated when the approximation was
+written: it clusters too loosely, leaves related proteins in separate clusters,
+and so leaves leakage in place that flatters "new protein" results. Installing
+MMseqs2 was worth it, and that is now measured rather than assumed.
+
+**Limitation:** MMseqs2's own output is itself a function of `--min-seq-id 0.3`
+and `-c 0.8`. Those are conventional choices, not calibrated for this dataset,
+and no sensitivity analysis over them has been done.
+
+---
+
 ## Still outstanding
 
 - **M0/M2 blocker: the 10 ÂµM spike.** Owner's decision, see above. M2 should
