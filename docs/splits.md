@@ -18,6 +18,34 @@
 Validation is a separate set in every setup. Tuning uses validation only; test is
 touched once per model, at the end.
 
+## Tuning discipline
+
+**Hyperparameters are chosen on ONE split's validation set and carried across to
+every other split unchanged.** `random` or `new_drug` is used for the choice.
+This is a method decision, not a convenience.
+
+The reason is measured, not assumed. `both_new` leaves only 225 validation
+pairs, and a bootstrap of RMSE under a constant predictor (4,000 resamples)
+gives a 95% CI **0.276 pKd** wide there, against 0.082 on the random split:
+
+```
+both_new valid   n=  225   RMSE 95% CI width 0.276 pKd
+both_new test    n= 1009   RMSE 95% CI width 0.135 pKd
+random   valid   n= 2522   RMSE 95% CI width 0.082 pKd
+```
+
+No two sensible hyperparameter settings differ by 0.28 pKd. Tuning per split on
+`both_new` would therefore be selecting on noise and reporting the winner as a
+finding - which would quietly undo the point of having a hard split at all.
+Carrying one setting across also makes the splits comparable: a difference
+between splits is then a difference in difficulty, not in how hard each was
+tuned.
+
+**This must be stated wherever results are reported**, in M3 and M4 both. The
+cost is that no split gets its best possible model, which is the right trade for
+a benchmark whose question is how much harder each setting is.
+
+
 ## Why `both_new` discards pairs
 
 Drugs and proteins are bucketed independently, so a pair survives only if its

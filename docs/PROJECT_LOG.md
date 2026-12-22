@@ -734,6 +734,24 @@ explicitly in M4 so the two numbers do not look like an error.
 
 ---
 
+### Method decision: tune once, carry across
+
+Agreed between both sessions and recorded in `docs/splits.md` so it is not left
+as a footnote in one milestone entry: hyperparameters are chosen on one split's
+validation set (`random` or `new_drug`) and applied to all six unchanged.
+`both_new` validation cannot support per-split tuning - 225 pairs, RMSE 95% CI
+0.276 pKd wide - so tuning there would select on noise. M3 and M4 must both
+state this.
+
+**Identity audit reconciled across stages.** The count of sequences carrying
+more than one `Target_ID` is **2 on the raw file and 1 after cleaning** - one
+of the two lost its rows to deduplication and censoring. Both figures are
+correct for their stage; noted because they otherwise look like a contradiction
+between entries. The count that matters for leakage, structures carrying more
+than one `Drug_ID`, is **0** at both stages.
+
+---
+
 ## Still outstanding
 
 - **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
