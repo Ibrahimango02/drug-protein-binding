@@ -1393,6 +1393,53 @@ construction consequence already documented in `docs/splits.md`.
 
 ---
 
+### Verdict diff across the seed-stability fix, and why it does not address multiplicity
+
+**Asked for by the second session and checked against the pre-fix artifact**
+recovered from commit `aa9dd76`, since a comparison that silently changed state
+under a new rule is worth finding before a reviewer does.
+
+**Answer to the question asked:** `new_drug mlp - entity_mean` was **always
+unresolved**. Pre-fix +0.037 [-0.012, +0.078], post-fix unresolved at 0% seed
+agreement. It did not change state.
+
+**Exactly one of the eighteen verdicts changed:**
+
+```
+protein_cluster  mlp - nearest_neighbour   resolved -> seed-dependent (89% agreement)
+```
+
+Every other comparison kept its verdict, and 9 of 18 are resolved as reported.
+The rule is therefore well targeted rather than blunt: it removed the one
+comparison that was fragile and left the other seventeen alone.
+
+A detail neither of us had looked at: **seed agreement is bimodal.** Every
+resolved comparison agrees across 9 of 9 seeds, every unresolved one across 0 of
+9, and exactly one sits between at 89%. So there is no population of borderline
+comparisons - the marginal zone contains a single member, the one already found.
+
+**But this does NOT reduce the multiplicity concern, and the two must not be
+conflated.** All nine bootstrap seeds resample *the same test set*. Seed
+agreement therefore measures Monte-Carlo stability of the interval - whether the
+computation is reproducible - and says nothing about sampling uncertainty.
+A comparison can agree across all nine seeds and still be a false positive
+arising from one lucky draw of the test set, because every seed inherits that
+same draw. Put plainly:
+
+| Concern | What it is | What fixes it |
+| --- | --- | --- |
+| Seed dependence | the verdict moves when only the RNG moves | more seeds, agreement rule (done) |
+| Multiplicity | 18 intervals at 95%, ~1 expected false positive | a correction, or exploratory framing (open) |
+
+So the seed-stability rule and the multiplicity question are **orthogonal**, and
+the earlier observation that they "agree" - that the rule removed the comparison
+multiplicity flagged - is a coincidence of this dataset, not a general property.
+That observation was mine; it is corrected here. **Decision 10 stands open
+unchanged:** whether M4 applies a correction or frames the comparisons as
+exploratory.
+
+---
+
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The
