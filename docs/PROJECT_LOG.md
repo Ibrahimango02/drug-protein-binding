@@ -1081,10 +1081,119 @@ meaningless.
 
 ---
 
+## M3 — ESM-2 + Morgan MLP
+
+**Date:** 2026-12-22 · **Status:** implemented, five seeds on all six splits,
+committed. 119 fast tests pass. **The headline is a negative result: the neural
+model is beaten by the M2 baselines on every split, and by predicting the
+training mean on the two hardest.**
+
+Started before the M2 comprehension questions were answered, on the owner's
+explicit instruction ("Go on to M3"). The brief says to wait; the owner
+overruled it. The three questions are still open.
+
+**What was done**
+
+- `dpb/features.py` — ESM-2 mean-pooled embeddings and Morgan bit vectors.
+- `scripts/embed_proteins.py` — embeds each unique protein once, cached to
+  `data/protein_embeddings.npz`.
+- `dpb/mlp.py` — the MLP, with early stopping and per-block feature scaling.
+- `scripts/run_mlp.py` — tunes, freezes, runs five seeds per split.
+- `tests/test_mlp.py` — 12 tests.
+- `fair-esm==2.0.0` pinned; `docs/setup.md` documents the weight download.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| `esm2_t6_8M_UR50D`, the smallest ESM-2 | Measured: 7.3 min to embed 1,409 sequences against ~14 for the 35M model, inside a 30-minute step budget. The brief asks for a small model. |
+| `fair-esm`, not `transformers` | A pure-Python package that loads the weights through `torch.hub`, against a dependency tree of tokenizers, safetensors and accelerate for a model called in one line. |
+| Mean-pooling the final layer | The standard cheap sentence-vector for a protein. It discards **where** in the sequence anything happened, which is exactly what a binding site is. Recorded as a limitation, not defended as ideal. |
+| Feature blocks standardised separately, on training rows only | Fingerprint bits are 0/1 and ESM-2 dimensions are unbounded reals; unscaled, the protein block dominates the first layer by magnitude alone. Fitting the scaler on all rows would leak the test distribution — there is a test for this. |
+| A 4-point hyperparameter grid | A fit costs ~40 s and five seeds across six splits is 30 fits. Given the budget, knowing the seed spread matters more than a finer scan. This is a real constraint on the result and is listed as a limitation, not hidden. |
+| Early stopping on validation, best weights restored | The stopping epoch is a hyperparameter and must not be chosen on test. |
+
+**Truncation, as the brief requires documenting:** ESM-2 has 1,024 positional
+embeddings, two taken by the start and end tokens, so 1,022 residues. **171 of
+1,409 sequences (12.1%) are longer and were cut**, discarding a median of 274
+residues and at most 3,106. Nothing guarantees the binding site lies in the part
+kept; a protein whose relevant domain is C-terminal is represented by the wrong
+half of itself.
+
+### Results
+
+Test RMSE, mean of five seeds. Lower is better; `floor` is M2's `global_mean`
+on the same split.
+
+| Split | floor | entity_mean | nearest_neighbour | **MLP** | MLP / floor |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| random | 1.515 | 1.127 | **0.909** | 0.980 ± 0.009 | 0.647 |
+| new_drug | 1.521 | 1.228 | **1.022** | 1.316 ± 0.045 | 0.865 |
+| scaffold | 1.487 | 1.200 | **1.069** | 1.348 ± 0.022 | 0.907 |
+| new_protein | 1.474 | 1.325 | 1.317 | **1.315 ± 0.044** | 0.893 |
+| protein_cluster | 1.331 | **1.237** | 1.325 | 1.370 ± 0.037 | **1.030** |
+| both_new | 1.460 | 1.460 | **1.364** | 1.587 ± 0.037 | **1.087** |
+
+**The MLP does not win anywhere.** It ties on `new_protein` (1.315 against
+1.317, well inside one standard deviation) and loses everywhere else. On
+`protein_cluster` and `both_new` it is **worse than predicting the training
+mean** — ratios above 1.000.
+
+**One nuance that cuts the other way.** On the two protein-generalisation
+splits the MLP has the *best* Spearman of any model: 0.514 against 0.502 on
+`new_protein`, and 0.282 against 0.265 and 0.248 on `protein_cluster`. So it
+orders pairs slightly better than anything else there while scoring worse on
+RMSE. That combination means poorly calibrated predictions — the ranking carries
+some signal, the magnitudes are off — rather than no signal at all.
+
+**Seed spread earns its keep.** Standard deviations run 0.009 to 0.045. On
+`new_protein`, single seeds gave 1.284 to 1.392; seed 3 stopped after 7 epochs
+and produced the worst run of the set. Reporting any one of those as "the
+result" would have been luck, in either direction.
+
+**Why it might be losing — all hypotheses, none tested:**
+
+- The tuning budget is four configurations on one split. The chosen setting may
+  simply be poor.
+- The smallest ESM-2 may not carry enough signal; the 35M model was rejected on
+  time, not on quality.
+- Mean-pooling discards position, which is where binding happens.
+- The nearest-neighbour baseline exploits something an MLP must learn from
+  scratch: when a test pair closely resembles a training pair, copying its
+  label is near-optimal, and 25,224 pairs may be too few to learn that mapping
+  parametrically.
+- No per-split tuning, by design (`docs/splits.md`), so no split has its best
+  settings.
+
+**What is NOT claimed:** that deep learning cannot beat these baselines on this
+data. A larger ESM-2, attention pooling, a wider search or more data could all
+change this. What is measured is that *this* model, under *these* constraints,
+does not — and that a reader should distrust any paper reporting only a random
+split, where this same model looks respectable at 0.647 of the floor.
+
+**Limitations**
+
+- One split seed. Five *model* seeds per split, as the brief requires, but the
+  split itself is fixed at 20251222, so split-to-split variation is unmeasured.
+- The 4-point grid, as above.
+- `both_new` test is 1,009 pairs; its differences are the least reliable.
+- The MLP sees a truncated protein for 12.1% of sequences.
+
+### Tutor checkpoint — M3 comprehension questions, unanswered
+
+1. The MLP has the best Spearman on `protein_cluster` but the worst RMSE. What
+   does that combination tell you about its predictions?
+2. Why does `both_new` show the MLP at 1.087 of the floor — worse than a model
+   that ignores the input entirely? What has it learned that actively hurts?
+3. The brief asks for five seeds. What would reporting `new_protein` seed 2
+   alone (1.284) have implied, and why is that not a result?
+
+---
+
 ## Still outstanding
 
-- **M2 comprehension questions are unanswered** (three, above). The brief says
-  to wait for answers before moving on, so M3 has not started.
+- **M2 and M3 comprehension questions are unanswered** (six in total). The
+  brief says to wait for answers; the owner chose to continue past M2's.
 - **Decision 8 (pairs above pKd 12) is open.** 6 pairs, `keep` by default.
 - **Decision 9 (the 100 µM sentinel) is open.** 322 pairs at pKd 4.0, kept.
   Weaker evidence than decision 7 by far; see that entry.
@@ -1092,7 +1201,10 @@ meaningless.
   floor — the splits partition different entities, so each test set has a
   different label spread. Six different denominators with no explanation reads
   as normalisation games rather than as the correction it is.
-- **For M3:** five seeds per model and split, per the brief. M2's numbers are
-  one seed; the baselines are deterministic given a split, but the split is not
-  and that spread is unmeasured.
-- M3 onward: not started. See `docs/milestones.md`.
+- **M4 must report M3's negative result as a headline**, not a footnote: the
+  neural model loses to a similarity baseline on every split and to the
+  training mean on the two hardest. The chart already shows it.
+- **Split-seed variation is still unmeasured.** M3 runs five model seeds on one
+  fixed split (20251222). Rebuilding the splits under other seeds is the
+  remaining source of variance nobody has quantified.
+- M4 onward: not started. See `docs/milestones.md`.

@@ -122,7 +122,8 @@ placeholder** - the author writes that section himself.
 | M0 | **Done**, committed. Data downloaded, cleaned, statistics and label plot generated. See `docs/PROJECT_LOG.md`. |
 | M1 | **Done**, committed. Protein-identity bug fixed in `a62f4fd`: splits group on `Protein_Key` and raise on a missing grouping key. 91 tests pass. **Split counts need regenerating** on the 25,224-pair table. |
 | M2 | **Done**, committed. Three baselines on all six splits, tuned once on `random` validation. Nearest-neighbour removes 40% of baseline error on random pairs and ~0% on held-out protein clusters. See `docs/assets/m2_results.md`. |
-| M3-M6 | Not started. |
+| M3 | **Done**, committed. ESM-2 (`t6_8M`) + Morgan MLP, five seeds on six splits. **Loses to the M2 baselines on every split** and to the training mean on `protein_cluster` and `both_new`. See `docs/assets/m3_results.md`. |
+| M4-M6 | Not started. |
 
 ### The M0 blocker - resolved 2026-12-22
 

@@ -34,6 +34,14 @@ seaborn==0.13.2
 openpyxl==3.1.5
 huggingface_hub==0.26.2
 
+# --- M3: protein language model features ------------------------------------
+# fair-esm is the original ESM repository: a small pure-Python package that
+# loads ESM-2 weights through torch.hub. Chosen over `transformers`, which
+# would pull tokenizers, safetensors and accelerate for a model we call in one
+# line. Weights (~31 MB for esm2_t6_8M_UR50D) download on first use from
+# dl.fbaipublicfiles.com and cache under ~/.cache/torch/hub/checkpoints.
+fair-esm==2.0.0
+
 # --- testing ----------------------------------------------------------------
 pytest==8.3.3
 

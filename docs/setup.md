@@ -109,3 +109,22 @@ Verified here: `mmseqs2 15-6f452+ds-2` at `/usr/bin/mmseqs` in `Ubuntu-24.04`.
 The code finds it automatically, on PATH or in any WSL distribution. Note the
 default WSL distribution on this machine is `docker-desktop`, which has no
 shell; the probe skips it.
+
+## ESM-2 protein embeddings (M3)
+
+`fair-esm` is pinned in `requirements.txt` and installs from PyPI like anything
+else. The model **weights** are not in the package: `esm2_t6_8M_UR50D` (~31 MB)
+and its contact-regression head download on first use from
+`dl.fbaipublicfiles.com` and cache under `~/.cache/torch/hub/checkpoints`.
+
+So the first run of `scripts/embed_proteins.py` needs network access; later runs
+do not, and nothing else in M3 does, because the embeddings are cached to
+`data/protein_embeddings.npz`.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\embed_proteins.py
+```
+
+Verified here: 1,409 sequences in 7.3 minutes on 10 CPU threads. Chosen over
+`transformers`, which would pull tokenizers, safetensors and accelerate to run
+a model we call in one line.
