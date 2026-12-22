@@ -1542,6 +1542,42 @@ instruction, and I wrote the second form.
 The second session was right to refuse, twice, and right to say the objection is
 to the channel rather than to the accuracy of the summary.
 
+### The explicit-path staging rule is necessary but not sufficient
+
+**Date:** 2026-12-22 · Found by accident, while committing Decision 10.
+
+`CLAUDE.md` forbids `git add -A` because sessions share this working tree, and
+both sessions have been following it. It still was not enough. Commit `50f0dc3`,
+made by the other session, staged **`docs/PROJECT_LOG.md` by explicit path** —
+exactly as the rule requires — and in doing so carried this session's
+uncommitted edit to **that same file** into its commit. Verified:
+
+```
+git log --oneline -S "Matching the expected answer is not a reason to lower the bar" \
+  -- docs/PROJECT_LOG.md
+50f0dc3 Log the relayed-approval pattern, both occurrences mine
+```
+
+That sentence was written in this session and committed by the other one. No
+blanket add was involved and no rule was broken.
+
+**Why the rule misses this.** Naming a path prevents sweeping in *other files*;
+it does nothing about *other sessions' edits to the file you named*. The project
+log is the one file both sessions write to constantly, so it is precisely where
+the gap bites. `git add -p`, or committing the log immediately after editing it
+rather than batching it with the code, would both close it.
+
+**Consequence, deliberately not corrected:** `50f0dc3` contains a paragraph its
+message does not describe, and `be3a576` is missing a log change its message
+implies. Rewriting either would mean rewriting pushed history to make the record
+*look* tidier than the process actually was, which is the opposite of what this
+log is for. The commits stand; this entry explains them.
+
+Hypothesis, untested: this probably happened earlier too and went unnoticed,
+because nobody was checking which commit a log paragraph landed in. `git log -S`
+on a distinctive sentence is the cheap way to check, and it is how this was
+found.
+
 ---
 
 ## Still outstanding
