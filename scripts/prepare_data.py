@@ -49,7 +49,7 @@ def main() -> int:
         )
         return 1
 
-    raw = pd.read_csv(RAW_PATH, sep="\t")
+    raw = pd.read_csv(RAW_PATH, sep="\t", encoding="utf-8")
     df, report = clean(raw, high_pkd=args.high_pkd)
 
     print(f"{'step':<26} {'before':>9} {'after':>9} {'removed':>9}  note")
@@ -78,7 +78,7 @@ def main() -> int:
 
     CLEAN_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(CLEAN_PATH, sep="\t", index=False)
+    df.to_csv(CLEAN_PATH, sep="\t", index=False, encoding="utf-8")
     payload = report.to_dict() | {
         "unique_drugs": int(df["Drug"].nunique()),
         "unique_proteins_by_sequence": int(df["Protein_Key"].nunique()),

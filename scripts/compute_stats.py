@@ -42,7 +42,7 @@ def main() -> int:
         )
         return 1
 
-    df = pd.read_csv(CLEAN_PATH, sep="\t")
+    df = pd.read_csv(CLEAN_PATH, sep="\t", encoding="utf-8")
     raw_rows = sum(1 for _ in RAW_PATH.open(encoding="utf-8")) - 1
 
     n_drugs = int(df["Drug"].nunique())
