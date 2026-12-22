@@ -15,6 +15,7 @@ A careful benchmark study, not new research.
 | | |
 |---|---|
 | [docs/milestones.md](docs/milestones.md) | **The plan of record.** Project brief, ground rules, M0-M6, current status, open questions. Read this first. |
+| [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md) | **The running record.** What was done, why, what it produced, and the limitations. The source this README is distilled from. |
 | [docs/setup.md](docs/setup.md) | Environment, pinned versions, and why Python 3.12 and `--no-deps` |
 | [docs/splits.md](docs/splits.md) | M1: the six split types, leakage proofs, protein clustering |
 

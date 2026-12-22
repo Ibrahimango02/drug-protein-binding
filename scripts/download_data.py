@@ -29,7 +29,11 @@ DATASET = "bindingdb_kd"
 
 # A real BindingDB Kd table is tens of MB. Anything tiny is an error page.
 MIN_PLAUSIBLE_BYTES = 1_000_000
-EXPECTED_COLUMNS = {"Drug_ID", "Drug", "Target_ID", "Target", "Y"}
+# The raw TDC .tab uses its generic multi-prediction header. The friendly names
+# (Drug_ID, Drug, Target_ID, Target, Y) are applied later by tdc's DTI class,
+# which we deliberately do not import - see the module docstring.
+#   ID1 = Drug_ID, X1 = Drug (SMILES), ID2 = Target_ID, X2 = Target (sequence)
+EXPECTED_COLUMNS = {"ID1", "X1", "ID2", "X2", "Y"}
 
 
 class DownloadError(RuntimeError):

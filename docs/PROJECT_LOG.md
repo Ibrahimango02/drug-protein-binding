@@ -1,0 +1,275 @@
+# Project log
+
+A running record of what was done, in order, and **why** each choice was made.
+Decisions are written down here when they are made rather than reconstructed
+afterwards.
+
+This is the raw material the final README is distilled from — not its draft.
+The README is a findings report: motivation, data, method, results,
+limitations, reproduction. It carries the decisions and the numbers from this
+log, stated as conclusions, with no tutorial content.
+
+Format per entry: what was done, why, what it produced, and anything that
+should be stated as a limitation.
+
+**Numbers in this log are measured, never estimated.** Anything unverified is
+labelled a hypothesis. Anything not yet done says so.
+
+---
+
+## M0 — Environment and data availability
+
+**Date:** 2026-12-22 · **Status:** environment done; data downloaded late in the
+day after an outage; statistics and pKd conversion still outstanding.
+
+**What was done**
+
+- Cloned `Ibrahimango02/drug-protein-binding` into `C:\Dev\drug-protein-binding`.
+- Created a Python **3.12** virtual environment, installed the CPU-only PyTorch
+  wheel, RDKit, PyTDC and the scientific stack. Versions pinned in
+  `requirements.txt`, rationale in `docs/setup.md`.
+- Wrote `scripts/download_data.py`, which **validates its own output** before
+  reporting success.
+- Confirmed RDKit and PyTorch both import and execute real operations before
+  any modelling code was written.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| Python 3.12, not 3.13 | PyTDC 1.1.15 requires `numpy>=1.26.4,<2.0.0`. numpy 1.26.4 publishes no cp313 wheel, so pip tried to compile it from source and there is no C compiler on this machine. On 3.12 the wheel exists. |
+| PyTDC installed with `--no-deps` | PyTDC 1.1.15 hard-pins `cellxgene-census==1.15.0`, a single-cell genomics package whose every release caps at `python <3.12`, and `tiledbsoma`, a C++ package with no Windows wheel. Neither is related to drug-target data. Installed normally, pip backtracks through older PyTDC releases and reports confusing errors about `scikit-learn` and `numpy` that are in fact already satisfied. |
+| Rejected a Python 3.11 environment | The full dependency set does resolve there, but pulls roughly 2 GB of `transformers`, `datasets`, `accelerate` and `tiledbsoma` that this project never calls. |
+| Current RDKit despite PyTDC's `rdkit<2024.3.1` pin | We call RDKit directly for fingerprints and scaffolds and never use TDC's RDKit helpers. pip prints a dependency warning, which is expected. |
+| Download script validates its own output | **TDC does not check HTTP responses.** See the outage entry below. |
+
+**Environment produced**
+
+```
+Python 3.12
+PyTDC 1.1.15
+torch 2.16.0+cpu
+rdkit 2026.9.3
+numpy 1.26.4 · pandas 2.2.3 · scikit-learn 1.5.2 · scipy 1.13.1
+matplotlib 3.9.2 · pytest 8.3.3
+mmseqs2 15-6f452+ds-2 (via WSL Ubuntu-24.04)
+```
+
+### The Harvard Dataverse outage
+
+TDC routes every dataset download through `dataverse.harvard.edu/api/access/datafile/`.
+Its code contains **no alternative host**, and `tdcommons` publishes no Hugging
+Face mirror, so there was no provenance-preserving fallback. The project was
+blocked for most of the day.
+
+The first attempt *looked* successful: a progress bar reached 100% and TDC
+reported success. What it had actually saved was a **132-byte HTML
+`504 Gateway Time-out` page**, written to `data/bindingdb_kd.tab` as if it were
+the dataset. Had statistics been computed at that point, they would have
+described a web server's error message.
+
+Over several hours the endpoint returned 504, then 404, then 502, then briefly
+recovered, then 503 — a backend flapping rather than cleanly down. The file was
+retrieved during one of those windows.
+
+`scripts/download_data.py` now refuses the failure mode: it rejects a payload
+beginning with `<`, enforces a 1 MB floor, and requires the expected columns.
+
+**Limitation to state plainly**
+
+Reproducing this project depends on a third-party API that was unreliable for
+at least one full day. Anyone re-running it may be blocked through no fault of
+the code. The validating download script turns a silent corruption into a loud
+failure, which is the most the repo can do about it.
+
+---
+
+## M0 data audit — what the real file contains
+
+**Date:** 2026-12-22
+
+The dataset was examined before any conversion or cleaning. Every figure below
+was measured directly from `data/bindingdb_kd.tab` (54,432,102 bytes) and
+independently reproduced in a second session.
+
+**Raw contents**
+
+```
+rows                           : 66,434
+unique drug IDs (ID1)          : 10,636
+unique protein IDs (ID2)       :  1,090
+unique protein sequences (X2)  :  1,413
+unique (ID1, ID2) pairs        : 44,054
+missing Y                      :      0
+Y range                        : 0.0 .. 10,000,000.0  (raw Kd in nM)
+sequence length min/median/max : 53 / 629 / 4,128
+```
+
+Columns are TDC's generic multi-prediction headers, **not** the friendly names
+used by its `DTI` class: `ID1`=drug ID, `X1`=SMILES, `ID2`=protein ID,
+`X2`=sequence, `Y`=label.
+
+Matrix sparsity: 10,636 × 1,090 = 11.6M possible pairs, 44,054 measured —
+**0.4% filled**.
+
+**Five problems found**
+
+| # | Finding | Measured |
+| --- | --- | --- |
+| 1 | Byte-identical duplicate rows | ~14,160 (`drop_duplicates()` → 52,274 rows) |
+| 2 | Pairs measured more than once | 11,917, of which **3,174 disagree** on Y; worst disagreement 5.5e6-fold, median ratio 1.0 |
+| 3 | Physically impossible `Kd = 0` | 2 rows, both protein `P34971` |
+| 4 | Assay-ceiling values | 70 rows (0.1%) at or above 5.9e6 nM, i.e. ~10 mM |
+| 5 | **Rows with no protein ID** | 4,938 (7.4%); `ID2` is NaN while `X2` is present — 325 distinct sequences with no UniProt ID and **zero overlap** with sequences that have one |
+
+**On TDC's reported row count.** TDC's `name2stats['bindingdb_kd']` is 52,284.
+This is **not** pair-level dedup (44,054) and not the raw count (66,434); it
+matches *exact-row* dedup at 52,274, ten rows apart — a dataset version
+difference rather than a discrepancy. An earlier hypothesis that it counted
+deduplicated pairs was tested and **disproved**.
+
+### Label units, confirmed from source rather than assumed
+
+The brief required checking the units in TDC's documentation. The authoritative
+answer is TDC's own conversion code, `tdc/utils/label.py`:
+
+```python
+convert_y_unit(y, 'nM', 'p')  ->  -np.log10(y * 1e-9 + 1e-10)
+```
+
+So the source unit is **nM**, confirmed in the conversion path itself.
+
+**The `+1e-10` pseudocount is a problem, and it is silent.** It was presumably
+added to stop `log10(0)` from failing, but it distorts every tight-binding
+value, not only zeros:
+
+| True Kd | Correct pKd | TDC returns |
+| --- | --- | --- |
+| 1 nM | 9.0000 | 8.9586 |
+| 0.1 nM | 10.0000 | 9.6990 |
+| 0 | undefined | 10.0000 |
+
+Measured on this file: pKd is **hard-capped at exactly 10.0**, **4,682 rows
+(7.05%)** are shifted by more than 0.01, and 785 by more than 0.1. The entire
+high-affinity tail is compressed toward the ceiling, with a pile-up at exactly
+10. Nothing about the output column looks wrong.
+
+---
+
+## M1 — Splits and leakage tests
+
+**Date:** 2026-12-22 · **Commits:** `b67943d`, `e339eef` · **Status:** committed
+and pushed; one known bug, see below.
+
+**What was done**
+
+- `dpb/splits.py` — six split types: `random`, `new_drug`, `new_protein`,
+  `both_new`, `scaffold`, `protein_cluster`.
+- `dpb/scaffolds.py` — Bemis-Murcko scaffolds via RDKit.
+- `dpb/protein_clusters.py` — MMseqs2 clustering, with a 3-mer Jaccard
+  approximation as fallback.
+- `tests/test_splits.py`, `tests/test_grouping.py` — **73 tests**.
+- Full detail in `docs/splits.md`.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| One `grouped_split` routine for four of the six splits | `new_drug` and `new_protein` are the special case of `scaffold` and `protein_cluster` where each entity is its own group. Less code to trust. |
+| Groups balanced by **pair** count, not group count | Groups differ enormously in size — one protein may carry thousands of measurements and another three — so splitting on the number of groups gives wildly unbalanced pair counts. |
+| Leakage tests run on a **synthetic fixture**, not BindingDB | A test needing a 50,000-row download is slow, breaks when a server is down, and cannot distinguish a broken splitter from changed data. The fixture's true grouping is known in advance (24 drugs in 8 scaffold families, 18 proteins in 6 sequence families), so a passing test is evidence the splitter groups *correctly*, not merely that it ran. It also meant M1 proceeded while the download was blocked. |
+| A positive control asserting the random split **does** leak | If the leakage checks ever report the random split as clean, they cannot detect leakage and no other result should be believed. |
+| MMseqs2 installed via WSL, approximation kept as fallback | MMseqs2 ships no Windows build. `cluster_proteins(method="auto")` prefers it and falls back; `method="mmseqs"` raises rather than silently downgrading. The repo never hard-requires WSL. |
+| MMseqs2 from Ubuntu's apt package, not a downloaded binary | Safer provenance than fetching and executing a release artifact. |
+
+**Found by failing tests, not by inspection**
+
+- The splitter **silently returned an empty validation set** when groups were
+  too few to fill three buckets (four scaffolds gave train 3 / test 1 /
+  valid 0). This would have disabled M3 tuning without any error. It now raises.
+- Python's `write_text` translated newlines to CRLF on Windows, so MMseqs2 read
+  every FASTA header as `s0\r` and echoed the carriage return into its cluster
+  table, which `splitlines()` then split on. Protein IDs now enter the FASTA as
+  surrogate names, so no real ID can break parsing by containing whitespace or
+  a pipe — real UniProt IDs such as `sp|P00533|EGFR_HUMAN` contain both.
+
+**Retention on the synthetic fixture** (fixture numbers, not results)
+
+```
+split                train   valid    test  dropped    kept
+random                 302      43      87        0   100%
+new_drug               306      36      90        0   100%
+new_protein            288      48      96        0   100%
+both_new               204       4      20      204    53%
+scaffold               270      54     108        0   100%
+protein_cluster        288      72      72        0   100%
+```
+
+**Hypothesis, not yet tested:** `both_new` will retain far less than 53% on the
+real dataset, because the real drug × protein matrix is 0.4% filled rather than
+fully crossed, making it much less likely that a measured pair has both its
+drug and its protein in the same bucket.
+
+**Limitations recorded**
+
+- **Known bug, in pushed code.** The splits key proteins on `Target_ID`. 7.4% of
+  real rows have no `Target_ID`, and pandas `groupby` discards NaN keys
+  silently. Worse, two sequences carry two IDs each, so keying on ID splits one
+  protein into two — which can place the same protein in training and test.
+  That is leakage, in the code written to prevent leakage. Fix agreed below.
+  The existing partition tests would have caught it had the fixture contained a
+  row with a missing ID; that is a gap in the fixture, not in the tests.
+- MMseqs2 and the 3-mer approximation both recover the synthetic fixture's six
+  families exactly, but that fixture contains no indels and no remote
+  homologs — precisely the cases where the two methods diverge. This is
+  evidence the code works, **not** evidence the methods agree on real
+  sequences. A comparison on real data is planned and has not been run.
+- The 10 MMseqs2 tests shell out to WSL and dominate runtime (~90 s for the
+  full suite, ~5 s with `-m "not slow"`).
+
+---
+
+## M0 cleaning decisions — agreed, implementation pending
+
+**Date:** 2026-12-22 · **Status:** decided and approved; **not yet implemented**.
+
+Five decisions the brief requires to be documented. All were surfaced to the
+project owner and approved; none has been written into code yet.
+
+| # | Decision | Reason |
+| --- | --- | --- |
+| 1 | **Drop byte-identical duplicate rows** | They are literally the same row; no information is lost. The only decision here with no trade-off. |
+| 2 | **Collapse conflicting duplicate pairs by median pKd**, and report how many disagreed by more than 10-fold | Median, not mean, because a single 5.5e6-fold outlier drags a mean anywhere. In pKd rather than raw nM, because affinities span a billion-fold range and averaging raw values lets the largest dominate; averaging in log space treats "10× tighter" consistently. TDC's own `harmonize_affinities(mode='mean')` averages raw nM and is therefore not used. |
+| 3 | **Drop the 2 `Kd = 0` rows** | Physically impossible — infinitely tight binding. A data-entry artifact that TDC's formula silently converts into the dataset's two strongest binders. |
+| 4 | **Drop the 70 assay-ceiling rows** | ~10 mM reads as "no binding detected", i.e. right-censored: the truth is "weaker than 10 mM", not "exactly 10 mM". Feeding it as a precise value teaches a number nobody measured. 0.1% of rows, so the cost is negligible. |
+| 5 | **Identify proteins by sequence, not `Target_ID`** | Every row has a sequence; 7.4% lack an ID. The sequence is what the model actually sees, since ESM-2 embeds sequences, not accession numbers. Same sequence must mean same protein, or leakage prevention does not hold. The original ID is kept alongside for reporting. |
+
+**Order of operations**, which matters:
+
+1. Drop exact duplicate rows
+2. Drop the 2 zero-Kd rows
+3. Drop the 70 ceiling rows
+4. Convert to pKd with **`pKd = -log10(Kd * 1e-9)`**, computed directly
+5. Collapse remaining duplicate pairs by median pKd
+6. Build the protein key from the sequence
+
+Step 4 comes after steps 2 and 3 deliberately: with the impossible and censored
+values already removed, no pseudocount guard is needed, so TDC's `+1e-10` and
+its 7% distortion and hard cap at pKd 10.0 are avoided entirely. The formula is
+stated plainly here as the brief requires.
+
+**To be stated as a limitation:** steps 1-4 are clear-cut; step 2's
+median-versus-mean choice and the 10-fold reporting threshold are judgement
+calls that a reasonable person could make differently, and step 5 changes what
+"a protein" means across the whole project.
+
+---
+
+## Still outstanding
+
+- M0: implement the cleaning pipeline (`scripts/prepare_data.py`), report the
+  actual post-cleaning statistics, plot the label distribution.
+- M1: fix the protein-identity bug and add a fixture row with a missing ID as a
+  regression test.
+- M1: compare MMseqs2 against the 3-mer approximation on the real sequences.
+- M2 onward: not started. See `docs/milestones.md`.

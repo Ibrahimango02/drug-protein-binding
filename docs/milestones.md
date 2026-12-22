@@ -3,6 +3,9 @@
 The plan of record. Any session picking up this repo should read this file
 first, then `docs/setup.md` for the environment and `docs/splits.md` for M1.
 
+What was actually done, and why, is recorded in `docs/PROJECT_LOG.md`. Keeping
+that log current is mandatory - see `CLAUDE.md`.
+
 ## What this project is
 
 Predict how tightly a drug binds a protein (binding affinity), and test honestly
