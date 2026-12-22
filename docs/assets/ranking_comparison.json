@@ -1,0 +1,350 @@
+{
+  "method": "Paired bootstrap on saved test predictions; MLP resamples also draw one of five seeds, so intervals cover sampling and seed noise.",
+  "resamples": 2000,
+  "intervals": [
+    {
+      "split": "random",
+      "model": "entity_mean",
+      "spearman": 0.6350227465000123,
+      "ci_low": 0.6144606922215089,
+      "ci_high": 0.654776864245324,
+      "n": 5045
+    },
+    {
+      "split": "random",
+      "model": "nearest_neighbour",
+      "spearman": 0.7799879827648692,
+      "ci_low": 0.7662786526551122,
+      "ci_high": 0.793404857906999,
+      "n": 5045
+    },
+    {
+      "split": "random",
+      "model": "mlp",
+      "spearman": 0.7416305807450144,
+      "ci_low": 0.7184868487055498,
+      "ci_high": 0.7611315800090986,
+      "n": 5045
+    },
+    {
+      "split": "new_drug",
+      "model": "entity_mean",
+      "spearman": 0.5332497539136184,
+      "ci_low": 0.5112192129963181,
+      "ci_high": 0.5556858235391062,
+      "n": 5029
+    },
+    {
+      "split": "new_drug",
+      "model": "nearest_neighbour",
+      "spearman": 0.6894446296007999,
+      "ci_low": 0.671887354384405,
+      "ci_high": 0.7075652771619272,
+      "n": 5029
+    },
+    {
+      "split": "new_drug",
+      "model": "mlp",
+      "spearman": 0.5709621977219272,
+      "ci_low": 0.5225756441708909,
+      "ci_high": 0.6093817972444237,
+      "n": 5029
+    },
+    {
+      "split": "new_protein",
+      "model": "entity_mean",
+      "spearman": 0.40223333015456325,
+      "ci_low": 0.38043119372501577,
+      "ci_high": 0.4251390395530624,
+      "n": 5050
+    },
+    {
+      "split": "new_protein",
+      "model": "nearest_neighbour",
+      "spearman": 0.5017427829169557,
+      "ci_low": 0.4797694517055395,
+      "ci_high": 0.5244142420542588,
+      "n": 5050
+    },
+    {
+      "split": "new_protein",
+      "model": "mlp",
+      "spearman": 0.5140155466356079,
+      "ci_low": 0.4208200043869518,
+      "ci_high": 0.5562385835858018,
+      "n": 5050
+    },
+    {
+      "split": "scaffold",
+      "model": "entity_mean",
+      "spearman": 0.5318561215290074,
+      "ci_low": 0.5078517529014577,
+      "ci_high": 0.5549273135549505,
+      "n": 5043
+    },
+    {
+      "split": "scaffold",
+      "model": "nearest_neighbour",
+      "spearman": 0.6384973652802691,
+      "ci_low": 0.6191549095792842,
+      "ci_high": 0.657252256184667,
+      "n": 5043
+    },
+    {
+      "split": "scaffold",
+      "model": "mlp",
+      "spearman": 0.5247229302720876,
+      "ci_low": 0.4887947434158459,
+      "ci_high": 0.5617494078482592,
+      "n": 5043
+    },
+    {
+      "split": "protein_cluster",
+      "model": "entity_mean",
+      "spearman": 0.26470837906474914,
+      "ci_low": 0.2357358837607424,
+      "ci_high": 0.29198456373684045,
+      "n": 4960
+    },
+    {
+      "split": "protein_cluster",
+      "model": "nearest_neighbour",
+      "spearman": 0.24827527776142735,
+      "ci_low": 0.2225739062966645,
+      "ci_high": 0.2742039142334542,
+      "n": 4960
+    },
+    {
+      "split": "protein_cluster",
+      "model": "mlp",
+      "spearman": 0.2821977439223914,
+      "ci_low": 0.2507164426500187,
+      "ci_high": 0.3138641955653381,
+      "n": 4960
+    },
+    {
+      "split": "both_new",
+      "model": "entity_mean",
+      "spearman": NaN,
+      "ci_low": NaN,
+      "ci_high": NaN,
+      "n": 1009
+    },
+    {
+      "split": "both_new",
+      "model": "nearest_neighbour",
+      "spearman": 0.3646343243161438,
+      "ci_low": 0.3137011289268278,
+      "ci_high": 0.41793536324333297,
+      "n": 1009
+    },
+    {
+      "split": "both_new",
+      "model": "mlp",
+      "spearman": 0.3297445022868858,
+      "ci_low": 0.23424286597253638,
+      "ci_high": 0.40631920945312483,
+      "n": 1009
+    }
+  ],
+  "comparisons": [
+    {
+      "split": "random",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": 0.10691901058203251,
+      "ci_low": 0.08165508793831096,
+      "ci_high": 0.1295726762293094,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "random",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": -0.0384570463628075,
+      "ci_low": -0.06068164783504448,
+      "ci_high": -0.01898113132654531,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "random",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": 0.1453814699699289,
+      "ci_low": 0.12744083410829762,
+      "ci_high": 0.16389482652107204,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 1
+    },
+    {
+      "split": "new_drug",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": 0.0374242898302396,
+      "ci_low": -0.011599335687025182,
+      "ci_high": 0.07817157637800816,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "new_drug",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": -0.11875923035418247,
+      "ci_low": -0.16604822329925134,
+      "ci_high": -0.08081696262135948,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "new_drug",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": 0.156181028846835,
+      "ci_low": 0.1370218762411293,
+      "ci_high": 0.17665438348236043,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 1
+    },
+    {
+      "split": "new_protein",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": 0.11199665980265026,
+      "ci_low": 0.018053575385336588,
+      "ci_high": 0.15476070746309786,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "new_protein",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": 0.012185354755077187,
+      "ci_low": -0.08298760923556658,
+      "ci_high": 0.05434980717117263,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "new_protein",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": 0.09980841198957448,
+      "ci_low": 0.0766652302327242,
+      "ci_high": 0.12449844371539766,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 1
+    },
+    {
+      "split": "scaffold",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": -0.006903857181181293,
+      "ci_low": -0.043326650128011464,
+      "ci_high": 0.03391618830401779,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "scaffold",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": -0.11404697360224796,
+      "ci_low": -0.1485531367349839,
+      "ci_high": -0.07653885515594884,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "scaffold",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": 0.10713019225080193,
+      "ci_low": 0.08374314940516772,
+      "ci_high": 0.13100530770103713,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 1
+    },
+    {
+      "split": "protein_cluster",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": 0.01753194826472961,
+      "ci_low": -0.014647937596001463,
+      "ci_high": 0.050705372113797796,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "protein_cluster",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": 0.03365925665342947,
+      "ci_low": 0.0018839549147861906,
+      "ci_high": 0.06550741049288704,
+      "excludes_zero": true,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "protein_cluster",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": -0.01612849238514896,
+      "ci_low": -0.04300361211241097,
+      "ci_high": 0.009975563202709335,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 1
+    },
+    {
+      "split": "both_new",
+      "a": "mlp",
+      "b": "entity_mean",
+      "difference_mean": NaN,
+      "ci_low": NaN,
+      "ci_high": NaN,
+      "excludes_zero": false,
+      "resamples": 0,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "both_new",
+      "a": "mlp",
+      "b": "nearest_neighbour",
+      "difference_mean": -0.035930052686849394,
+      "ci_low": -0.1302888912689844,
+      "ci_high": 0.0434226760983818,
+      "excludes_zero": false,
+      "resamples": 2000,
+      "seeds_pooled": 5
+    },
+    {
+      "split": "both_new",
+      "a": "nearest_neighbour",
+      "b": "entity_mean",
+      "difference_mean": NaN,
+      "ci_low": NaN,
+      "ci_high": NaN,
+      "excludes_zero": false,
+      "resamples": 0,
+      "seeds_pooled": 1
+    }
+  ]
+}

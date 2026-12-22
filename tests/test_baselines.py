@@ -229,3 +229,63 @@ def test_all_three_share_one_interface(train):
         out = model.fit_predict(train, train)
         assert out.shape == (len(train),)
         assert np.isfinite(out).all()
+
+
+# --- bootstrap comparison machinery -----------------------------------------
+
+
+def test_paired_bootstrap_finds_a_real_difference():
+    from dpb.metrics import paired_bootstrap_difference
+
+    rng = np.random.default_rng(0)
+    y = rng.normal(size=600)
+    good = y + rng.normal(scale=0.3, size=600)
+    poor = y + rng.normal(scale=2.0, size=600)
+    out = paired_bootstrap_difference(y, good, poor, spearman, resamples=300)
+    assert out["difference_mean"] > 0
+    assert out["excludes_zero"]
+
+
+def test_paired_bootstrap_calls_a_tiny_difference_unresolved():
+    """The point of the whole exercise: 'highest measured' is not 'better'."""
+    from dpb.metrics import paired_bootstrap_difference
+
+    rng = np.random.default_rng(1)
+    y = rng.normal(size=400)
+    a = y + rng.normal(scale=1.0, size=400)
+    b = y + rng.normal(scale=1.02, size=400)
+    out = paired_bootstrap_difference(y, a, b, spearman, resamples=300)
+    assert not out["excludes_zero"]
+
+
+def test_paired_bootstrap_pools_seeds_when_given_several_predictions():
+    from dpb.metrics import paired_bootstrap_difference
+
+    rng = np.random.default_rng(2)
+    y = rng.normal(size=300)
+    seeds = [y + rng.normal(scale=0.5, size=300) for _ in range(5)]
+    single = paired_bootstrap_difference(
+        y, seeds[0], y + rng.normal(scale=2.0, size=300), spearman, resamples=300
+    )
+    pooled = paired_bootstrap_difference(
+        y, seeds, y + rng.normal(scale=2.0, size=300), spearman, resamples=300
+    )
+    assert pooled["seeds_pooled"] == 5
+    assert single["seeds_pooled"] == 1
+    # pooling seed noise must not make the interval narrower
+    pooled_width = pooled["ci_high"] - pooled["ci_low"]
+    single_width = single["ci_high"] - single["ci_low"]
+    assert pooled_width >= single_width * 0.9
+
+
+def test_bootstrap_returns_nan_for_a_constant_predictor():
+    """Spearman is undefined there, so every resample is - and NaN is honest."""
+    from dpb.metrics import bootstrap_metric_ci, paired_bootstrap_difference
+
+    y = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    const = np.full(5, 3.0)
+    lo, hi = bootstrap_metric_ci(y, const, spearman, resamples=50)
+    assert np.isnan(lo) and np.isnan(hi)
+    out = paired_bootstrap_difference(y, const, const, spearman, resamples=50)
+    assert np.isnan(out["difference_mean"])
+    assert out["excludes_zero"] is False

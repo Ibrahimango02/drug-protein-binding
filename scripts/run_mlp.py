@@ -40,6 +40,8 @@ M2_RESULTS = ASSETS / "m2_baseline_results.json"
 RESULTS_JSON = ASSETS / "m3_mlp_results.json"
 RESULTS_MD = ASSETS / "m3_results.md"
 CHART = ASSETS / "m2_m3_comparison.png"
+#: One row per seed, per split, so Spearman can be bootstrapped without refitting.
+PREDICTIONS = ASSETS / "m3_predictions.npz"
 
 SEED = 20251222
 SEEDS = (0, 1, 2, 3, 4)
@@ -140,6 +142,7 @@ def main() -> int:
 
     # --- evaluation: five seeds per split, test touched once per seed --------
     runs = []
+    saved: dict[str, np.ndarray] = {}
     for kind in SPLIT_ORDER:
         split = splits[kind]
         xt, xv, xs = features(split.train), features(split.valid), features(split.test)
@@ -150,7 +153,10 @@ def main() -> int:
             t0 = time.perf_counter()
             model = MLPRegressor(**chosen, **FIXED, seed=seed)
             model.fit(xt, yt, xv, yv, DRUG_DIM)
-            scores = evaluate(ys, model.predict(xs))
+            pred = model.predict(xs)
+            saved[f"{kind}|mlp|seed{seed}"] = pred.astype("float32")
+            saved[f"{kind}|y_true"] = ys.astype("float32")
+            scores = evaluate(ys, pred)
             runs.append({
                 "split": kind,
                 "model": "mlp",
@@ -182,11 +188,12 @@ def main() -> int:
     }
     ASSETS.mkdir(parents=True, exist_ok=True)
     RESULTS_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    np.savez_compressed(PREDICTIONS, **saved)
     _write_table(summary, payload)
     _write_chart(summary)
 
     print(f"\nran in {elapsed / 60:.1f} min")
-    for path in (RESULTS_JSON, RESULTS_MD, CHART):
+    for path in (RESULTS_JSON, RESULTS_MD, CHART, PREDICTIONS):
         print(f"wrote {path}")
     return 0
 

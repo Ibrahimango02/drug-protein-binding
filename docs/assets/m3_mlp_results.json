@@ -28,7 +28,7 @@
       "learning_rate": 0.001,
       "valid_rmse": 0.9963791966438293,
       "best_epoch": 22,
-      "seconds": 33.33524509999552
+      "seconds": 11.91452429999481
     },
     {
       "hidden": [
@@ -38,7 +38,7 @@
       "learning_rate": 0.002,
       "valid_rmse": 1.0009770393371582,
       "best_epoch": 22,
-      "seconds": 28.219779999984894
+      "seconds": 10.148650799994357
     },
     {
       "hidden": [
@@ -48,7 +48,7 @@
       "learning_rate": 0.001,
       "valid_rmse": 0.9881715178489685,
       "best_epoch": 22,
-      "seconds": 49.42722059998778
+      "seconds": 17.403833899996243
     },
     {
       "hidden": [
@@ -58,7 +58,7 @@
       "learning_rate": 0.002,
       "valid_rmse": 1.0140074491500854,
       "best_epoch": 13,
-      "seconds": 35.74967140000081
+      "seconds": 11.901013199996669
     }
   ],
   "clustering_method": "mmseqs",
@@ -75,7 +75,7 @@
       "best_epoch": 22,
       "epochs_run": 28,
       "valid_rmse": 0.9881715178489685,
-      "seconds": 55.94136489997618
+      "seconds": 18.52017849998083
     },
     {
       "split": "random",
@@ -89,7 +89,7 @@
       "best_epoch": 41,
       "epochs_run": 47,
       "valid_rmse": 0.9798398613929749,
-      "seconds": 83.28940739997779
+      "seconds": 28.203669400012586
     },
     {
       "split": "random",
@@ -103,7 +103,7 @@
       "best_epoch": 13,
       "epochs_run": 19,
       "valid_rmse": 1.005260705947876,
-      "seconds": 30.289959500019904
+      "seconds": 10.877195800014306
     },
     {
       "split": "random",
@@ -117,7 +117,7 @@
       "best_epoch": 35,
       "epochs_run": 41,
       "valid_rmse": 0.9770564436912537,
-      "seconds": 68.09871350001777
+      "seconds": 23.436915700003738
     },
     {
       "split": "random",
@@ -131,7 +131,7 @@
       "best_epoch": 21,
       "epochs_run": 27,
       "valid_rmse": 1.0035145282745361,
-      "seconds": 46.7328153999988
+      "seconds": 15.388542000000598
     },
     {
       "split": "new_drug",
@@ -145,7 +145,7 @@
       "best_epoch": 25,
       "epochs_run": 31,
       "valid_rmse": 1.118353247642517,
-      "seconds": 53.98757970001316
+      "seconds": 17.810477400023956
     },
     {
       "split": "new_drug",
@@ -159,7 +159,7 @@
       "best_epoch": 14,
       "epochs_run": 20,
       "valid_rmse": 1.1325428485870361,
-      "seconds": 30.040108999994118
+      "seconds": 11.467428699979791
     },
     {
       "split": "new_drug",
@@ -173,7 +173,7 @@
       "best_epoch": 22,
       "epochs_run": 28,
       "valid_rmse": 1.0898507833480835,
-      "seconds": 44.438287500001024
+      "seconds": 15.957820699986769
     },
     {
       "split": "new_drug",
@@ -187,7 +187,7 @@
       "best_epoch": 16,
       "epochs_run": 22,
       "valid_rmse": 1.1094398498535156,
-      "seconds": 34.19898950000061
+      "seconds": 12.564469300006749
     },
     {
       "split": "new_drug",
@@ -201,7 +201,7 @@
       "best_epoch": 23,
       "epochs_run": 29,
       "valid_rmse": 1.0924190282821655,
-      "seconds": 45.64412360001006
+      "seconds": 16.608673799986718
     },
     {
       "split": "new_protein",
@@ -215,7 +215,7 @@
       "best_epoch": 15,
       "epochs_run": 21,
       "valid_rmse": 1.343740463256836,
-      "seconds": 32.60144989998662
+      "seconds": 13.09695420000935
     },
     {
       "split": "new_protein",
@@ -229,7 +229,7 @@
       "best_epoch": 18,
       "epochs_run": 24,
       "valid_rmse": 1.3611912727355957,
-      "seconds": 36.970223700016504
+      "seconds": 14.061469200009014
     },
     {
       "split": "new_protein",
@@ -243,7 +243,7 @@
       "best_epoch": 18,
       "epochs_run": 24,
       "valid_rmse": 1.3378098011016846,
-      "seconds": 36.35045060000266
+      "seconds": 13.959919699991588
     },
     {
       "split": "new_protein",
@@ -257,7 +257,7 @@
       "best_epoch": 1,
       "epochs_run": 7,
       "valid_rmse": 1.3983428478240967,
-      "seconds": 11.039939600013895
+      "seconds": 4.177754699980142
     },
     {
       "split": "new_protein",
@@ -271,7 +271,7 @@
       "best_epoch": 37,
       "epochs_run": 43,
       "valid_rmse": 1.3298476934432983,
-      "seconds": 64.61029879999114
+      "seconds": 24.633868800010532
     },
     {
       "split": "scaffold",
@@ -285,7 +285,7 @@
       "best_epoch": 21,
       "epochs_run": 27,
       "valid_rmse": 1.2404125928878784,
-      "seconds": 45.87974109998322
+      "seconds": 15.915575899998657
     },
     {
       "split": "scaffold",
@@ -299,7 +299,7 @@
       "best_epoch": 6,
       "epochs_run": 12,
       "valid_rmse": 1.245915412902832,
-      "seconds": 20.59593360000872
+      "seconds": 7.161284999980126
     },
     {
       "split": "scaffold",
@@ -313,7 +313,7 @@
       "best_epoch": 8,
       "epochs_run": 14,
       "valid_rmse": 1.260310411453247,
-      "seconds": 26.887312600010773
+      "seconds": 8.492423400020925
     },
     {
       "split": "scaffold",
@@ -327,7 +327,7 @@
       "best_epoch": 17,
       "epochs_run": 23,
       "valid_rmse": 1.2686843872070312,
-      "seconds": 40.27356079997844
+      "seconds": 13.568829499999993
     },
     {
       "split": "scaffold",
@@ -341,7 +341,7 @@
       "best_epoch": 7,
       "epochs_run": 13,
       "valid_rmse": 1.254196286201477,
-      "seconds": 24.934281199995894
+      "seconds": 7.824257099971874
     },
     {
       "split": "protein_cluster",
@@ -355,7 +355,7 @@
       "best_epoch": 4,
       "epochs_run": 10,
       "valid_rmse": 1.519208312034607,
-      "seconds": 18.60677700000815
+      "seconds": 6.006504099990707
     },
     {
       "split": "protein_cluster",
@@ -369,7 +369,7 @@
       "best_epoch": 6,
       "epochs_run": 12,
       "valid_rmse": 1.5396729707717896,
-      "seconds": 21.20996800001012
+      "seconds": 7.221751699980814
     },
     {
       "split": "protein_cluster",
@@ -383,7 +383,7 @@
       "best_epoch": 10,
       "epochs_run": 16,
       "valid_rmse": 1.5354669094085693,
-      "seconds": 28.36844600000768
+      "seconds": 9.504858500004048
     },
     {
       "split": "protein_cluster",
@@ -397,7 +397,7 @@
       "best_epoch": 6,
       "epochs_run": 12,
       "valid_rmse": 1.560281753540039,
-      "seconds": 19.51815190000343
+      "seconds": 7.105520700017223
     },
     {
       "split": "protein_cluster",
@@ -411,7 +411,7 @@
       "best_epoch": 7,
       "epochs_run": 13,
       "valid_rmse": 1.5401912927627563,
-      "seconds": 22.531324099982157
+      "seconds": 7.607993700017687
     },
     {
       "split": "both_new",
@@ -425,7 +425,7 @@
       "best_epoch": 10,
       "epochs_run": 16,
       "valid_rmse": 1.7610177993774414,
-      "seconds": 19.81823939998867
+      "seconds": 6.405723400006536
     },
     {
       "split": "both_new",
@@ -439,7 +439,7 @@
       "best_epoch": 8,
       "epochs_run": 14,
       "valid_rmse": 1.709978699684143,
-      "seconds": 18.8883644999878
+      "seconds": 5.8309230000013486
     },
     {
       "split": "both_new",
@@ -453,7 +453,7 @@
       "best_epoch": 3,
       "epochs_run": 9,
       "valid_rmse": 1.8671010732650757,
-      "seconds": 11.996885200001998
+      "seconds": 3.6400961999897845
     },
     {
       "split": "both_new",
@@ -467,7 +467,7 @@
       "best_epoch": 5,
       "epochs_run": 11,
       "valid_rmse": 1.8421880006790161,
-      "seconds": 11.541361799987499
+      "seconds": 4.387168000015663
     },
     {
       "split": "both_new",
@@ -481,7 +481,7 @@
       "best_epoch": 30,
       "epochs_run": 36,
       "valid_rmse": 1.6450711488723755,
-      "seconds": 37.47794569999678
+      "seconds": 14.36807029999909
     }
   ],
   "summary": [
@@ -558,5 +558,5 @@
       "best_epoch_mean": 11.2
     }
   ],
-  "runtime_seconds": 1270.5966605999856
+  "runtime_seconds": 452.5787261999794
 }

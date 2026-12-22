@@ -35,6 +35,8 @@ ASSETS = REPO_ROOT / "docs" / "assets"
 RESULTS_JSON = ASSETS / "m2_baseline_results.json"
 RESULTS_MD = ASSETS / "m2_results.md"
 CHART = ASSETS / "m2_baselines.png"
+#: Test predictions, so any metric can be bootstrapped later without refitting.
+PREDICTIONS = ASSETS / "m2_predictions.npz"
 
 SEED = 20251222
 TUNING_SPLIT = "random"
@@ -121,6 +123,7 @@ def main() -> int:
 
     # --- evaluation, test sets, once ----------------------------------------
     rows = []
+    saved: dict[str, np.ndarray] = {}
     for kind in SPLIT_ORDER:
         split = splits[kind]
         y = split.test["pKd"].to_numpy()
@@ -131,6 +134,8 @@ def main() -> int:
         ]
         for model in models:
             pred = model.fit_predict(split.train, split.test)
+            saved[f"{kind}|{model.name}"] = pred.astype("float32")
+            saved[f"{kind}|y_true"] = y.astype("float32")
             scores = evaluate(y, pred)
             lo, hi = bootstrap_rmse_ci(y, pred)
             row = {
@@ -188,10 +193,11 @@ def main() -> int:
     ASSETS.mkdir(parents=True, exist_ok=True)
     RESULTS_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
+    np.savez_compressed(PREDICTIONS, **saved)
     _write_table(rows, payload)
     _write_chart(rows)
     print(f"\nran in {elapsed:.0f} s")
-    for path in (RESULTS_JSON, RESULTS_MD, CHART):
+    for path in (RESULTS_JSON, RESULTS_MD, CHART, PREDICTIONS):
         print(f"wrote {path}")
     return 0
 

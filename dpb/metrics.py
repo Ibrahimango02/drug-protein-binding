@@ -84,6 +84,84 @@ def bootstrap_rmse_ci(
     return float(np.quantile(stats, lo)), float(np.quantile(stats, hi))
 
 
+def bootstrap_metric_ci(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    metric,
+    resamples: int = 2000,
+    seed: int = 20251222,
+    level: float = 0.95,
+) -> tuple[float, float]:
+    """Percentile interval for any metric, by resampling test pairs."""
+    y_true, y_pred = _checked(y_true, y_pred)
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(y_true), size=(resamples, len(y_true)))
+    stats = np.array([metric(y_true[d], y_pred[d]) for d in draws], dtype=float)
+    stats = stats[np.isfinite(stats)]
+    if stats.size == 0:
+        # Every resample was undefined - a constant predictor under Spearman,
+        # for instance. NaN is the answer; a number would be invented.
+        return float("nan"), float("nan")
+    lo, hi = (1 - level) / 2, 1 - (1 - level) / 2
+    return float(np.quantile(stats, lo)), float(np.quantile(stats, hi))
+
+
+def paired_bootstrap_difference(
+    y_true: np.ndarray,
+    pred_a,
+    pred_b: np.ndarray,
+    metric,
+    resamples: int = 2000,
+    seed: int = 20251222,
+    level: float = 0.95,
+) -> dict[str, float]:
+    """Interval for metric(a) - metric(b), resampling the SAME pairs for both.
+
+    Paired, because the two models are scored on one test set: resampling them
+    independently would add variation that does not exist and widen the
+    interval for no reason.
+
+    `pred_a` may be a list of prediction arrays - one per seed - in which case
+    each resample also draws a seed uniformly, so the interval covers both
+    sampling noise and seed noise. That is the honest interval for "is this
+    model better", when the model is not deterministic.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    variants = [np.asarray(p, dtype=float) for p in
+                (pred_a if isinstance(pred_a, (list, tuple)) else [pred_a])]
+    pred_b = np.asarray(pred_b, dtype=float)
+
+    rng = np.random.default_rng(seed)
+    n = len(y_true)
+    diffs = []
+    for _ in range(resamples):
+        idx = rng.integers(0, n, size=n)
+        a = variants[rng.integers(0, len(variants))]
+        value = metric(y_true[idx], a[idx]) - metric(y_true[idx], pred_b[idx])
+        if np.isfinite(value):
+            diffs.append(value)
+    diffs = np.array(diffs, dtype=float)
+    if diffs.size == 0:
+        return {
+            "difference_mean": float("nan"),
+            "ci_low": float("nan"),
+            "ci_high": float("nan"),
+            "excludes_zero": False,
+            "resamples": 0,
+            "seeds_pooled": len(variants),
+        }
+    lo, hi = (1 - level) / 2, 1 - (1 - level) / 2
+    low, high = float(np.quantile(diffs, lo)), float(np.quantile(diffs, hi))
+    return {
+        "difference_mean": float(diffs.mean()),
+        "ci_low": low,
+        "ci_high": high,
+        "excludes_zero": bool(low > 0 or high < 0),
+        "resamples": int(len(diffs)),
+        "seeds_pooled": len(variants),
+    }
+
+
 def _is_constant(values: np.ndarray) -> bool:
     return bool(np.ptp(values) <= CONSTANT_TOLERANCE)
 

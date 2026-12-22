@@ -1140,11 +1140,59 @@ on the same split.
 mean** — ratios above 1.000.
 
 **One nuance that cuts the other way.** On the two protein-generalisation
-splits the MLP has the *best* Spearman of any model: 0.514 against 0.502 on
-`new_protein`, and 0.282 against 0.265 and 0.248 on `protein_cluster`. So it
-orders pairs slightly better than anything else there while scoring worse on
-RMSE. That combination means poorly calibrated predictions — the ranking carries
-some signal, the magnitudes are off — rather than no signal at all.
+splits the MLP has the *highest measured* Spearman of any model: 0.514 against
+0.502 on `new_protein`, and 0.282 against 0.265 and 0.248 on `protein_cluster`.
+So it orders pairs at least as well as anything else there while scoring worse
+on RMSE — poorly calibrated predictions rather than no signal at all.
+
+**Correction to the first version of this entry, which overclaimed.** It said
+the MLP "has the best Spearman", unqualified. The `protein_cluster` margin is
+**0.017** over `entity_mean`, against a seed spread of 0.008, and no interval
+had been computed for any Spearman value. Being highest as measured is not the
+same as being better, and this project's whole argument is about not making
+that slide. Raised by the other session. Now quantified rather than hedged.
+
+### Is the MLP's ranking advantage real? Mostly not.
+
+`scripts/compare_rankings.py`, paired bootstrap on the saved test predictions,
+2,000 resamples. Paired because the models share a test set; each resample also
+draws one of the MLP's five seeds, so the interval covers sampling **and** seed
+noise. An interval containing zero means unresolved at this test size, not that
+the models are equal.
+
+| Split | Comparison | Difference | 95% CI | Verdict |
+| --- | --- | ---: | :---: | --- |
+| protein_cluster | mlp − entity_mean | +0.018 | −0.015 … +0.051 | **unresolved** |
+| protein_cluster | mlp − nearest_neighbour | +0.034 | +0.002 … +0.066 | real, barely |
+| protein_cluster | nearest_neighbour − entity_mean | −0.016 | −0.043 … +0.010 | **unresolved** |
+| new_protein | mlp − entity_mean | +0.112 | +0.018 … +0.155 | real |
+| new_protein | mlp − nearest_neighbour | +0.012 | −0.083 … +0.054 | **unresolved** |
+| scaffold | mlp − nearest_neighbour | −0.114 | −0.149 … −0.077 | real (MLP worse) |
+| both_new | mlp − nearest_neighbour | −0.036 | −0.130 … +0.043 | **unresolved** |
+
+**So the corrected claim is narrower than the original.** On `protein_cluster`
+the MLP's edge over `entity_mean` — the comparison the first version of this
+entry led with — **does not survive**. What survives is weaker and still worth
+reporting: the MLP ranks better than `nearest_neighbour` on `protein_cluster`
+(+0.034, only just excluding zero) and better than `entity_mean` on
+`new_protein` (+0.112). Everywhere else its ranking is either indistinguishable
+or, on `scaffold`, clearly worse.
+
+The underlying observation holds regardless: the MLP's RMSE on
+`protein_cluster` is worse than predicting the mean while its ranking is not,
+and that divergence is the finding. The error metric and the correlation metric
+disagree about the same five runs, which is the clearest argument this project
+has for always reporting both.
+
+`entity_mean` on `both_new` is a constant predictor, so its Spearman and every
+comparison against it are undefined. The code returns NaN and the table prints
+"constant predictor" — this is the case `test_bootstrap_returns_nan_for_a_
+constant_predictor` pins.
+
+**Method limitation:** a bootstrap interval still assumes the test set is a
+sample from the population of interest. On the grouped splits it is a sample of
+*these* protein clusters; a different clustering would give a different test
+set, and that variance is not in these intervals.
 
 **Seed spread earns its keep.** Standard deviations run 0.009 to 0.045. On
 `new_protein`, single seeds gave 1.284 to 1.392; seed 3 stopped after 7 epochs
