@@ -1,0 +1,354 @@
+{
+  "seed": 20251222,
+  "pairs": 25224,
+  "tuning_split": "random",
+  "tuning_note": "Hyperparameters chosen on the random split's validation set and applied unchanged to every split; see docs/splits.md.",
+  "chosen_hyperparameters": {
+    "entity_mean": {
+      "drug_weight": 0.5
+    },
+    "nearest_neighbour": {
+      "top_k": 15,
+      "power": 3.0
+    }
+  },
+  "validation_scan": {
+    "entity_mean_drug_weight": {
+      "0.0": 1.1580527259506852,
+      "0.25": 1.1091757378738518,
+      "0.5": 1.0981082525783052,
+      "0.75": 1.1259657484841796,
+      "1.0": 1.1900177371051595
+    },
+    "nearest_neighbour_top_k_power": {
+      "5_1.0": 0.9096245653948595,
+      "5_2.0": 0.903494467813726,
+      "5_3.0": 0.9056617693790281,
+      "15_1.0": 0.9443977413445871,
+      "15_2.0": 0.9108108664381369,
+      "15_3.0": 0.9022758137462837,
+      "30_1.0": 0.9845409393644837,
+      "30_2.0": 0.9285765535941471,
+      "30_3.0": 0.9109510152150383
+    }
+  },
+  "clustering_method": "mmseqs",
+  "clustering_details": "MMseqs2 via WSL (Ubuntu-24.04), easy-cluster --min-seq-id 0.3 -c 0.8",
+  "split_sizes": {
+    "random": {
+      "train": 17657,
+      "valid": 2522,
+      "test": 5045,
+      "dropped": 0
+    },
+    "new_drug": {
+      "train": 17688,
+      "valid": 2507,
+      "test": 5029,
+      "dropped": 0
+    },
+    "new_protein": {
+      "train": 17656,
+      "valid": 2518,
+      "test": 5050,
+      "dropped": 0
+    },
+    "scaffold": {
+      "train": 17661,
+      "valid": 2520,
+      "test": 5043,
+      "dropped": 0
+    },
+    "protein_cluster": {
+      "train": 17601,
+      "valid": 2663,
+      "test": 4960,
+      "dropped": 0
+    },
+    "both_new": {
+      "train": 12338,
+      "valid": 225,
+      "test": 1009,
+      "dropped": 11652
+    }
+  },
+  "results": [
+    {
+      "split": "random",
+      "model": "global_mean",
+      "n": 5045,
+      "rmse": 1.5150340773053033,
+      "mae": 1.1965591718500206,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.4872058875584735,
+      "rmse_ci_high": 1.5429776692825594,
+      "train_pairs": 17657,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "random",
+      "model": "entity_mean",
+      "n": 5045,
+      "rmse": 1.1272069923414259,
+      "mae": 0.856459651202097,
+      "pearson": 0.6682334080246674,
+      "spearman": 0.6350239548205326,
+      "rmse_ci_low": 1.099707485631853,
+      "rmse_ci_high": 1.1560242664526963,
+      "train_pairs": 17657,
+      "coverage": {
+        "both": 3194,
+        "drug_only": 54,
+        "protein_only": 1749,
+        "neither": 48
+      },
+      "rmse_vs_global_mean": 0.7440142827323849
+    },
+    {
+      "split": "random",
+      "model": "nearest_neighbour",
+      "n": 5045,
+      "rmse": 0.9085172584568606,
+      "mae": 0.6518688280245,
+      "pearson": 0.8007030873327441,
+      "spearman": 0.7799883924501769,
+      "rmse_ci_low": 0.8818108170423555,
+      "rmse_ci_high": 0.9337324501997497,
+      "train_pairs": 17657,
+      "fallback_fraction": 0.022596630327056492,
+      "rmse_vs_global_mean": 0.5996678702255883
+    },
+    {
+      "split": "new_drug",
+      "model": "global_mean",
+      "n": 5029,
+      "rmse": 1.5213228695525516,
+      "mae": 1.187192101414736,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.492053612133086,
+      "rmse_ci_high": 1.5514542331217538,
+      "train_pairs": 17688,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "new_drug",
+      "model": "entity_mean",
+      "n": 5029,
+      "rmse": 1.2281449339846373,
+      "mae": 0.9310622667677515,
+      "pearson": 0.5965722553762941,
+      "spearman": 0.5332497539136184,
+      "rmse_ci_low": 1.1987669674291033,
+      "rmse_ci_high": 1.2562236155972069,
+      "train_pairs": 17688,
+      "coverage": {
+        "both": 0,
+        "drug_only": 0,
+        "protein_only": 4930,
+        "neither": 99
+      },
+      "rmse_vs_global_mean": 0.8072874986398232
+    },
+    {
+      "split": "new_drug",
+      "model": "nearest_neighbour",
+      "n": 5029,
+      "rmse": 1.022454775178067,
+      "mae": 0.7382052916253727,
+      "pearson": 0.7421709081070396,
+      "spearman": 0.6894445815944461,
+      "rmse_ci_low": 0.9946501256338666,
+      "rmse_ci_high": 1.0502008009060648,
+      "train_pairs": 17688,
+      "fallback_fraction": 0.0859017697355339,
+      "rmse_vs_global_mean": 0.6720826956862809
+    },
+    {
+      "split": "new_protein",
+      "model": "global_mean",
+      "n": 5050,
+      "rmse": 1.4736257635656864,
+      "mae": 1.1691955171989343,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.4457269660137728,
+      "rmse_ci_high": 1.5013028083546773,
+      "train_pairs": 17656,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "new_protein",
+      "model": "entity_mean",
+      "n": 5050,
+      "rmse": 1.3246624278432957,
+      "mae": 0.9754917933311033,
+      "pearson": 0.4641239122587986,
+      "spearman": 0.40223333015456325,
+      "rmse_ci_low": 1.2935743824866714,
+      "rmse_ci_high": 1.3557480966435727,
+      "train_pairs": 17656,
+      "coverage": {
+        "both": 0,
+        "drug_only": 3574,
+        "protein_only": 0,
+        "neither": 1476
+      },
+      "rmse_vs_global_mean": 0.8989137273482863
+    },
+    {
+      "split": "new_protein",
+      "model": "nearest_neighbour",
+      "n": 5050,
+      "rmse": 1.3172193524166491,
+      "mae": 0.9527139102026944,
+      "pearson": 0.5146404412724025,
+      "spearman": 0.5017424593424987,
+      "rmse_ci_low": 1.2853367290139666,
+      "rmse_ci_high": 1.3502591300620097,
+      "train_pairs": 17656,
+      "fallback_fraction": 0.16851485148514853,
+      "rmse_vs_global_mean": 0.8938628687037979
+    },
+    {
+      "split": "scaffold",
+      "model": "global_mean",
+      "n": 5043,
+      "rmse": 1.4868759779391738,
+      "mae": 1.1580986245573197,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.457707412015545,
+      "rmse_ci_high": 1.5150630352320318,
+      "train_pairs": 17661,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "scaffold",
+      "model": "entity_mean",
+      "n": 5043,
+      "rmse": 1.2004660421206783,
+      "mae": 0.9172440413989029,
+      "pearson": 0.5954659048785446,
+      "spearman": 0.5318571783155355,
+      "rmse_ci_low": 1.1723044222919687,
+      "rmse_ci_high": 1.2293811913169812,
+      "train_pairs": 17661,
+      "coverage": {
+        "both": 0,
+        "drug_only": 0,
+        "protein_only": 4966,
+        "neither": 77
+      },
+      "rmse_vs_global_mean": 0.807374696970044
+    },
+    {
+      "split": "scaffold",
+      "model": "nearest_neighbour",
+      "n": 5043,
+      "rmse": 1.0691508701898906,
+      "mae": 0.7706760312792669,
+      "pearson": 0.7014888397021917,
+      "spearman": 0.6384973953412907,
+      "rmse_ci_low": 1.0402416345737062,
+      "rmse_ci_high": 1.098622126929037,
+      "train_pairs": 17661,
+      "fallback_fraction": 0.2016656751933373,
+      "rmse_vs_global_mean": 0.7190585402232036
+    },
+    {
+      "split": "protein_cluster",
+      "model": "global_mean",
+      "n": 4960,
+      "rmse": 1.33089558127574,
+      "mae": 0.9658489103074458,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.2978672135108347,
+      "rmse_ci_high": 1.3643623897133907,
+      "train_pairs": 17601,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "protein_cluster",
+      "model": "entity_mean",
+      "n": 4960,
+      "rmse": 1.2372761308993911,
+      "mae": 0.8928305223149103,
+      "pearson": 0.38120037486815633,
+      "spearman": 0.2647086457817085,
+      "rmse_ci_low": 1.2036495501282531,
+      "rmse_ci_high": 1.2704229365570983,
+      "train_pairs": 17601,
+      "coverage": {
+        "both": 0,
+        "drug_only": 2313,
+        "protein_only": 0,
+        "neither": 2647
+      },
+      "rmse_vs_global_mean": 0.9296568027623856
+    },
+    {
+      "split": "protein_cluster",
+      "model": "nearest_neighbour",
+      "n": 4960,
+      "rmse": 1.325239036639363,
+      "mae": 1.0539630177965,
+      "pearson": 0.3327541020212494,
+      "spearman": 0.24827572638745807,
+      "rmse_ci_low": 1.2957186223657586,
+      "rmse_ci_high": 1.355199370657152,
+      "train_pairs": 17601,
+      "fallback_fraction": 0.330241935483871,
+      "rmse_vs_global_mean": 0.9957498208605104
+    },
+    {
+      "split": "both_new",
+      "model": "global_mean",
+      "n": 1009,
+      "rmse": 1.4598836703089348,
+      "mae": 1.1054322583593812,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.3946685831337196,
+      "rmse_ci_high": 1.530714148725749,
+      "train_pairs": 12338,
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "both_new",
+      "model": "entity_mean",
+      "n": 1009,
+      "rmse": 1.4598836703089348,
+      "mae": 1.1054322583593812,
+      "pearson": NaN,
+      "spearman": NaN,
+      "rmse_ci_low": 1.3946685831337196,
+      "rmse_ci_high": 1.530714148725749,
+      "train_pairs": 12338,
+      "coverage": {
+        "both": 0,
+        "drug_only": 0,
+        "protein_only": 0,
+        "neither": 1009
+      },
+      "rmse_vs_global_mean": 1.0
+    },
+    {
+      "split": "both_new",
+      "model": "nearest_neighbour",
+      "n": 1009,
+      "rmse": 1.364360424040634,
+      "mae": 1.0070971153249542,
+      "pearson": 0.39477219863863305,
+      "spearman": 0.3646244448650707,
+      "rmse_ci_low": 1.2954781487234728,
+      "rmse_ci_high": 1.4387167515960513,
+      "train_pairs": 12338,
+      "fallback_fraction": 0.2993062438057483,
+      "rmse_vs_global_mean": 0.9345679055043566
+    }
+  ],
+  "runtime_seconds": 87.06872549999389
+}

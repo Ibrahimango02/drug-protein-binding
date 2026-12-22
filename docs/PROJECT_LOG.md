@@ -905,8 +905,157 @@ nothing - after decision 7 no single value exceeds 2.90% of the table.
 
 ---
 
+## M2 — the three baselines
+
+**Date:** 2026-12-22 · **Status:** implemented, run on all six splits,
+committed. 107 fast tests pass.
+
+**What was done**
+
+- `dpb/metrics.py` — RMSE, MAE, Pearson, Spearman, and a bootstrap RMSE
+  interval, so every model is scored identically and the noise is visible.
+- `dpb/baselines.py` — the three baselines behind one `fit`/`predict`
+  interface.
+- `dpb/similarity.py` — Morgan/Tanimoto for drugs, 3-mer cosine for proteins,
+  plus a Needleman-Wunsch used only to justify not using alignment.
+- `scripts/benchmark_similarity.py` — the protein-similarity comparison the
+  brief requires before choosing.
+- `scripts/run_baselines.py` — tunes, freezes, evaluates, and writes the
+  committed report assets.
+- `tests/test_baselines.py` — 21 tests.
+
+**Why these choices**
+
+| Choice | Reason |
+| --- | --- |
+| 3-mer cosine for proteins, not alignment | Measured, not assumed — see the benchmark below. |
+| Similarities multiplied, not averaged | A pair must be close on **both** sides to count. A familiar drug against an unrelated protein says nothing about affinity, but an average would still score it highly. |
+| Weighted by `(sim_drug × sim_protein) ** power`, `power` tuned | Raising the weight to a power sharpens the neighbourhood: at `power=3` a neighbour at similarity 0.9 counts ~1.4× one at 0.8, rather than 1.1×. Chosen on validation, not by taste. |
+| Correlations return NaN for a constant predictor | Pearson and Spearman divide by the standard deviation of the predictions, which is zero for `global_mean`. Printing `0.0` would read as a measured result; the table prints `n/a`. |
+| Report `RMSE / floor` beside raw RMSE | Each split's test set has a different label spread, so raw RMSE is **not** comparable across splits. Dividing by the same split's `global_mean` RMSE isolates difficulty from spread. |
+| Tuned once on `random`, carried everywhere unchanged | Per `docs/splits.md`. Not re-argued here. |
+| Report assets written to `docs/assets/` | `results/` and `figures/` are gitignored working output. The README must be able to read its own numbers and charts, so the report-facing copies are committed. |
+
+### The protein-similarity benchmark
+
+`python scripts/benchmark_similarity.py`, on the 1,409 real sequences:
+
+```
+3-mer, full 1409 x 1409 matrix ............ 0.83 s
+alignment, measured .................... 117 ms per pair
+full 991,936-pair matrix, measured ........ 32.2 h
+  ... assuming a 100x C library (parasail) ~0.32 h
+Spearman(alignment, 3-mer), random pairs .. 0.325
+Spearman(alignment, 3-mer), near pairs .... 0.973
+```
+
+The first agreement number looked damning and is the wrong one to use. Random
+pairs of proteins are almost all unrelated — their mean normalised alignment
+score is **-1.526**, i.e. deep in gap-penalty territory — so correlating over
+them is correlating noise with noise. The baseline never consults those pairs;
+it ranks each test protein's *closest* training proteins. Measured on the pairs
+the 3-mer measure actually calls similar (top 0.1%), the two agree at
+**Spearman 0.973**.
+
+So the cheap measure is faithful exactly where it is used, and ~140,000× faster.
+The alignment figure is a pure-Python Needleman-Wunsch, which is honest about
+this environment but not the best achievable; the JSON reports the C-library
+extrapolation too and labels it an assumption.
+
+**Limitation:** 3-mer similarity is a bag-of-words measure. It sees shared local
+composition, not alignable structure, so it cannot recognise a remote homolog
+whose 3-mer composition has drifted. The near-pair agreement says it ranks close
+relatives correctly, **not** that it finds all of them.
+
+### A bug the tests caught before any result was produced
+
+The nearest-neighbour model first computed protein similarity from
+`Protein_Key`. That column is a **SHA-1 hash of the sequence** — hashing
+destroys precisely the similarity being measured. Every protein pair scored ~0,
+so every prediction silently fell back to the training mean, and the model would
+have reported itself as "no better than the global mean" on every split.
+
+It failed `test_nearest_neighbour_recovers_an_exact_training_pair`, which asserts
+that a test pair identical to a training pair returns that pair's label. Without
+that test the result would have been a plausible, publishable, wrong number.
+Fixed: similarity is computed from `Target` (the sequence) and only *grouped* by
+`Protein_Key`.
+
+### Results
+
+Test sets, touched once, with hyperparameters frozen on `random` validation
+(`entity_mean drug_weight=0.5`, `nearest_neighbour top_k=15 power=3.0`). Full
+table in `docs/assets/m2_results.md`, chart in `docs/assets/m2_baselines.png`,
+raw numbers in `docs/assets/m2_baseline_results.json`.
+
+RMSE relative to each split's own global-mean floor — lower is better, 1.000
+means the model has learned nothing:
+
+| Split | entity_mean | nearest_neighbour |
+| --- | ---: | ---: |
+| random | 0.744 | **0.600** |
+| new_drug | 0.807 | **0.672** |
+| scaffold | 0.807 | **0.719** |
+| new_protein | 0.899 | **0.894** |
+| protein_cluster | **0.930** | 0.996 |
+| both_new | 1.000 | **0.935** |
+
+**What this says, and all of it is a measured result rather than a hypothesis:**
+
+- **The ordering the project set out to demonstrate is there.** The
+  nearest-neighbour model removes 40% of the baseline error on random pairs and
+  essentially none of it on held-out protein clusters.
+- **Generalising to new proteins is the hard problem; new drugs are much
+  easier.** `new_drug` costs the nearest-neighbour model 0.072 of relative RMSE
+  against `random`; `new_protein` costs it 0.294. Scaffold splitting, the
+  stricter drug-side test, is barely harder than `new_drug` (0.719 vs 0.672).
+- **A negative result: on `protein_cluster` the nearest-neighbour model is
+  beaten by the far simpler entity-mean model** (0.996 vs 0.930) and is
+  statistically indistinguishable from predicting the training mean (CI
+  1.296–1.355 against the floor's 1.298–1.364). Once no similar protein is
+  available, chemical similarity alone misleads: it confidently transfers an
+  affinity measured against a different protein family.
+- **Spearman degrades faster than RMSE.** From 0.780 on `random` to 0.248 on
+  `protein_cluster` — the ranking collapses even where RMSE looks survivable.
+- **`entity_mean` equals `global_mean` exactly on `both_new`** (RMSE 1.460,
+  identical to three decimals). Not a coincidence and not a bug: the coverage
+  counters show 1,009 of 1,009 test pairs fall into "neither entity seen", so
+  the model *is* the global mean there, by construction. A useful correctness
+  check on the split.
+- **Nearest-neighbour fallback rate tracks difficulty**, 2.3% on `random` to
+  33.0% on `protein_cluster` — a direct measure of how often there is no
+  usable neighbour at all.
+
+**Limitations**
+
+- One seed. The brief requires five seeds for M3; these baselines are
+  deterministic given a split, but the *split* is not, and the spread across
+  seeds has not been measured.
+- Hyperparameters were tuned on `random` only, so no split except `random` has
+  its best possible settings. That is deliberate and argued in `docs/splits.md`,
+  but it means these numbers are a floor for each model, not its ceiling.
+- `both_new` test is 1,009 pairs and its CIs are correspondingly wide
+  (±0.07). The nearest-neighbour advantage there (0.935) overlaps the floor's
+  interval and should not be read as established.
+- The nearest-neighbour candidate generation only considers the 40 most similar
+  training drugs. Raising it was not tested, so a small amount of head-room may
+  be unmeasured.
+
+### Tutor checkpoint — M2 comprehension questions, unanswered
+
+1. On `protein_cluster`, nearest-neighbour scores 0.996 and entity-mean 0.930.
+   Why does the more sophisticated model lose, and what does entity-mean still
+   know that it does not?
+2. `global_mean` has a different raw RMSE on every split (1.331 to 1.521) even
+   though it is the same model. What differs?
+3. Why is Spearman reported as `n/a` rather than `0.0` for `global_mean`?
+
+---
+
 ## Still outstanding
 
+- **M2 comprehension questions are unanswered** (three, above). The brief says
+  to wait for answers before moving on.
 - **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
   in the M1 entries were measured on the 46,083-pair version and no longer
   describe the data M2 will use.

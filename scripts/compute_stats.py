@@ -24,6 +24,10 @@ CLEAN_PATH = REPO_ROOT / "data" / "bindingdb_kd_clean.tsv"
 RAW_PATH = REPO_ROOT / "data" / "bindingdb_kd.tab"
 STATS_PATH = REPO_ROOT / "results" / "dataset_stats.json"
 FIGURE_PATH = REPO_ROOT / "figures" / "label_distribution.png"
+#: Report-facing copies. results/ and figures/ are gitignored working output;
+#: docs/assets/ is committed, because the README has to be able to read these.
+ASSET_FIGURE = REPO_ROOT / "docs" / "assets" / "label_distribution.png"
+ASSET_STATS = REPO_ROOT / "docs" / "assets" / "dataset_stats.json"
 
 QUANTILES = (0.01, 0.25, 0.5, 0.75, 0.99)
 
@@ -132,7 +136,10 @@ def main() -> int:
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     FIGURE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ASSET_FIGURE.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE_PATH)
+    fig.savefig(ASSET_FIGURE)
+    ASSET_STATS.write_text(json.dumps(stats, indent=2), encoding="utf-8")
 
     for key in (
         "raw_rows",
@@ -148,6 +155,8 @@ def main() -> int:
     )
     print(f"\nwrote {STATS_PATH}")
     print(f"wrote {FIGURE_PATH}")
+    print(f"wrote {ASSET_STATS}")
+    print(f"wrote {ASSET_FIGURE}")
     return 0
 
 

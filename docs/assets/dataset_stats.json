@@ -1,0 +1,48 @@
+{
+  "tdc_version": "1.1.15",
+  "dataset": "BindingDB_Kd (TDC, DTI task)",
+  "label": "pKd = -log10(Kd in molar), converted from TDC's nM Kd",
+  "raw_rows": 66434,
+  "pairs": 25224,
+  "unique_drug_structures": 10550,
+  "unique_drug_ids": 10525,
+  "unique_proteins_by_sequence": 1409,
+  "unique_target_ids": 1085,
+  "pairs_missing_target_id": 2849,
+  "identity_audit": {
+    "note": "Splits group drugs on Drug_ID and proteins on Protein_Key (the sequence). These counts say whether either key can put one entity on both sides of a split.",
+    "structures_with_multiple_drug_ids": 0,
+    "drug_ids_with_multiple_structures": 25,
+    "sequences_with_multiple_target_ids": 1
+  },
+  "possible_pairs": 14864950,
+  "matrix_density": 0.0016968775542467347,
+  "pairs_with_repeat_measurements": 2375,
+  "max_measurements_for_one_pair": 27,
+  "missing_labels": 0,
+  "pkd": {
+    "min": 2.000282409832874,
+    "max": 14.0,
+    "mean": 6.482225516594261,
+    "std": 1.5247726916505986,
+    "q01": 2.769551078621726,
+    "q25": 5.522878745280337,
+    "q50": 6.41953716736767,
+    "q75": 7.494850021680094,
+    "q99": 9.82390874094432
+  },
+  "pairs_above_pkd_12": 6,
+  "measurements_per_drug": {
+    "median": 1.0,
+    "max": 371
+  },
+  "measurements_per_protein": {
+    "median": 7.0,
+    "max": 501
+  },
+  "protein_sequence_length": {
+    "min": 53,
+    "median": 518.0,
+    "max": 4128
+  }
+}

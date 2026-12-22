@@ -100,7 +100,6 @@ def needleman_wunsch_score(a: str, b: str) -> int:
     """
     n, m = len(a), len(b)
     b_arr = np.frombuffer(b.encode("ascii"), dtype=np.uint8)
-    previous = np.arange(0, -(m + 1) * -GAP or 1, 1, dtype=np.int32) * 0
     previous = np.arange(m + 1, dtype=np.int32) * GAP
     for i in range(1, n + 1):
         current = np.empty(m + 1, dtype=np.int32)
