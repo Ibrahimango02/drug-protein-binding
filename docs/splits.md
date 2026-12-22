@@ -105,6 +105,24 @@ synthetic fixture both recover the 6 built families exactly, but that fixture
 has no indels and no remote homologs, which are precisely the hard cases - so it
 is evidence the code works, **not** evidence the methods agree on real data.
 
+## A testable consequence of the both_new guarantee
+
+The leakage tests assert that for `both_new`, no test drug and no test protein
+appears in training. That has a consequence strong enough to check from outside
+the split: **a model that predicts each drug's or protein's training mean must
+return the global training mean on every `both_new` test pair**, because it has
+seen neither entity.
+
+M2 confirmed it. The entity-mean baseline scores RMSE 1.460 on `both_new`,
+identical to the global-mean floor to three decimals, with coverage counters
+showing 0 of 1,009 test pairs having either entity in training. Verified here
+directly against the split as well.
+
+This is worth stating because the two checks are independent: the split tests
+prove the property from the inside, and a baseline falling back to the global
+mean confirms it from the outside. If `entity_mean` ever beat `global_mean` on
+`both_new`, the split would be leaking, whatever the tests said.
+
 ## Splits refuse to return an empty bucket
 
 Caught by a failing test, not by inspection: with only four scaffolds the

@@ -1052,6 +1052,35 @@ means the model has learned nothing:
 
 ---
 
+### M2 vindicates the protein_cluster split (M1 cross-check)
+
+Verified against the committed metrics in `docs/assets/m2_baseline_results.json`,
+not taken on report. On `protein_cluster` the nearest-neighbour baseline scores
+RMSE 1.325 (95% CI 1.296-1.355) against a global-mean floor of 1.331
+(1.298-1.364) - **complete overlap, so it is statistically indistinguishable
+from having learned nothing** - while the far simpler entity-mean model scores
+1.237 (1.204-1.270), which does not overlap the floor. Nearest-neighbour also
+loses on ranking there, Spearman 0.248 against 0.265.
+
+This is the clearest evidence so far that the grouped protein split does what M1
+built it for. Chemical similarity alone can carry affinities across protein
+families when a similar protein is available, and misleads once one is not. A
+random split would have hidden this completely: the same model scores 0.600 of
+the floor there.
+
+It also makes the `protein_cluster` split the most informative of the six, and
+it is the one built on MMseqs2 clustering - which the earlier comparison showed
+the 3-mer approximation would have loosened, leaving leakage that would have
+flattered exactly this result.
+
+**Tune-once-carry-across is now load-bearing rather than theoretical.** The
+second session reports the chosen nearest-neighbour setting (`top_k=15`,
+`power=3.0`) sat within 0.01 RMSE of two other settings even on 2,522 random
+validation pairs. On `both_new`'s 225 pairs the choice would have been
+meaningless.
+
+---
+
 ## Still outstanding
 
 - **M2 comprehension questions are unanswered** (three, above). The brief says
