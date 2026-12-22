@@ -827,6 +827,84 @@ document" — in a separate `BindingDB_All_Bin` file from the non-binned data.
 
 ---
 
+## The 10 uM censoring hypothesis is CONFIRMED, citation verified independently
+
+**Date:** 2026-12-22 · **Status:** no longer a hypothesis. Safe to cite.
+
+Raised by the second session and **verified here from the primary source rather
+than taken on report**, because the brief forbids invented citations and this one
+is headed for the README.
+
+**Source:** *Tab-Separated Value (TSV) Files from BindingDB*, July 7, 2025,
+section "Columns in a BindingDB TSV file".
+URL: `https://bindingdb.org/rwd/bind/chemsearch/marvin/BindingDB-TSV-Format.pdf`
+(linked from the Download page; the paths tried first all returned 404).
+
+Verbatim, character for character:
+
+> Kd (nM) Real. >0 (values are occasionally reported as ">X", where X is Real,
+> following the source format.)
+
+`Ki (nM)`, `IC50 (nM)` and `EC50 (nM)` carry **identical** wording. So an
+inequality qualifier is stored inside the value column as text, and a consumer
+coercing that column to a number must either drop the row or strip the sign.
+TDC's export is numeric throughout - 0 of 66,434 values fail to parse - so the
+sign was stripped and the threshold kept as though it were measured.
+
+The distribution shows which threshold:
+
+```
+exactly         1 nM :  1,270  ( 1.91%)
+exactly        10 nM :    192  ( 0.29%)
+exactly       100 nM :    203  ( 0.31%)
+exactly     1,000 nM :    759  ( 1.14%)
+exactly    10,000 nM : 32,204  (48.48%)   <- 10 uM
+exactly   100,000 nM :    493  ( 0.74%)
+exactly 1,000,000 nM :     87  ( 0.13%)
+exactly 10,000,000 nM:     33  ( 0.05%)
+```
+
+**Correction to the supporting argument.** The claim as first put was that "every
+other decade is under 1.2%". That is wrong: **1 nM is 1.91%**, higher than the
+1.2% ceiling asserted. The conclusion survives easily - 48.48% against the next
+highest at 1.91% is still a 25-fold gap, far outside any round-number preference
+- but the stated premise was inaccurate and is corrected here rather than
+repeated. The 1 nM bump may itself be a lower-limit sentinel ("<1 nM"); that is
+a hypothesis and has not been investigated.
+
+This also retro-justifies decision 4: the 33 rows at 1e7 nM are the same
+phenomenon at the opposite end of the scale, so "right-censored, drop it" was the
+correct reading before the citation existed.
+
+**Important limit on what the citation covers.** The document is dated July 7,
+2025 and makes **no mention** of binned files or lower/upper limit columns.
+BindingDB's current Download page states that "as of late 2026" the TSV has been
+split into non-binned and binned files, where binned means affinities specified
+with > or < signs, and that the binned file's columns "represent lower and upper
+limits". So the cited format describes the schema TDC exported from, **not**
+necessarily BindingDB's current release. Anyone re-deriving this dataset from a
+2026-or-later BindingDB download will meet a different layout, in which the
+qualified values are separated out rather than mixed in. State this in
+limitations.
+
+**Still unverifiable from this file:** *which* rows carried a ">". Stripping is
+irreversible and TDC keeps no provenance column. Settling it row by row means
+re-downloading BindingDB's own TSV (~434 MB non-binned plus ~162 MB binned as of
+2026-12-10) and re-joining. Out of proportion to what it would settle, but it is
+the only route, and the limitation stands either way.
+
+### Decision 9 - a second sentinel at 100,000 nM, OPEN
+
+**Status:** raised, not decided, nothing done.
+
+493 raw rows sit at exactly 1e5 nM (100 uM), surviving as **322 pairs at exactly
+pKd 4.0**. The same censoring argument applies, but the evidence is far weaker:
+0.74% is within the range of ordinary round-number reporting, and unlike the 10
+uM spike it does not stand out from its neighbours. Small enough to block
+nothing - after decision 7 no single value exceeds 2.90% of the table.
+
+---
+
 ## Still outstanding
 
 - **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded

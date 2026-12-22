@@ -50,6 +50,10 @@ file they came from. Label a guess a hypothesis.
   The `slow` tests shell out to MMseqs2 via WSL.
 - Several sessions may share this folder. Check `docs/milestones.md` for who
   owns what, and avoid editing files another session is working in.
+- **Stage files explicitly; do not `git add -A` or `git add .`** Because sessions
+  share this working tree, a blanket add sweeps another session's half-written
+  files into your commit. This has happened once. Name the paths you changed, and
+  read `git status` before committing.
 - **Always pass `encoding="utf-8"` when reading or writing files.** This machine's
   locale encoding is cp1252, and Python's `read_text()` / `write_text()` and
   PowerShell's `Set-Content` / `Out-File` default to it. Writing an em dash or a
