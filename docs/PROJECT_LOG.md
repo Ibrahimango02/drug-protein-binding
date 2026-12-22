@@ -1611,6 +1611,20 @@ Entry-level sweeps are ruled out. Paragraph-level sweeps inside a commit that
 also adds its own heading - exactly `50f0dc3`'s shape - remain undetectable
 without per-paragraph attribution that neither session kept.
 
+**Scope extended to the other shared docs**, since the caveat that "audited"
+must not silently mean "one file" was worth answering rather than recording:
+
+- `docs/splits.md` - 5 commits, **all from this session**. Single writer, so a
+  cross-session sweep is not possible there, not merely absent.
+- `docs/milestones.md` - 7 commits, 5 from the other session. Every one of those
+  is a status-table or outstanding-list update matching its commit message; the
+  added lines were read, and none contains content written here.
+
+The same blind spot applies to both: a foreign paragraph inside a commit that
+also makes its own legitimate edit would not be visible to these checks. Nothing
+suggests one, and per-paragraph attribution is not worth building for a
+two-session project.
+
 **History deliberately not rewritten.** Both sessions agree. `50f0dc3` holds a
 paragraph its message does not describe and `be3a576` lacks a log change its
 message implies; rewriting pushed commits so the record looks tidier than the
