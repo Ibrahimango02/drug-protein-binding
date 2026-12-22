@@ -1084,9 +1084,15 @@ meaningless.
 ## Still outstanding
 
 - **M2 comprehension questions are unanswered** (three, above). The brief says
-  to wait for answers before moving on.
-- **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
-  in the M1 entries were measured on the 46,083-pair version and no longer
-  describe the data M2 will use.
-- **Decision 8 (pairs above pKd 12) is still open.** 6 pairs, `keep` by default.
-- M2 onward: not started. See `docs/milestones.md`.
+  to wait for answers before moving on, so M3 has not started.
+- **Decision 8 (pairs above pKd 12) is open.** 6 pairs, `keep` by default.
+- **Decision 9 (the 100 µM sentinel) is open.** 322 pairs at pKd 4.0, kept.
+  Weaker evidence than decision 7 by far; see that entry.
+- **For M4:** state explicitly *why* each split has a different `global_mean`
+  floor — the splits partition different entities, so each test set has a
+  different label spread. Six different denominators with no explanation reads
+  as normalisation games rather than as the correction it is.
+- **For M3:** five seeds per model and split, per the brief. M2's numbers are
+  one seed; the baselines are deterministic given a split, but the split is not
+  and that spread is unmeasured.
+- M3 onward: not started. See `docs/milestones.md`.
