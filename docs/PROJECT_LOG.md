@@ -1293,6 +1293,59 @@ the smallest released, and mean-pooling discards position.
 
 ---
 
+### The last surviving protein_cluster ranking claim is Monte-Carlo noise
+
+**Disproved here, by re-running the second session's own bootstrap under
+different RNG seeds.** Its retraction of "best Spearman" was correct and its
+numbers reproduce exactly. But the one protein_cluster comparison reported as
+surviving - `mlp - nearest_neighbour`, +0.034, 95% CI [+0.002, +0.066], labelled
+"real, barely" - clears zero by 0.002, which is inside the Monte-Carlo error of a
+2,000-resample bootstrap.
+
+Recomputed from `docs/assets/{m2,m3}_predictions.npz`, same paired procedure,
+same seed pooling over the MLP's five model seeds, n=4,960, varying only the
+bootstrap RNG seed:
+
+```
+rng seed     0: +0.0345  [+0.0026, +0.0689]  excludes 0
+rng seed     1: +0.0341  [+0.0014, +0.0661]  excludes 0
+rng seed     2: +0.0342  [+0.0025, +0.0660]  excludes 0
+rng seed     3: +0.0339  [+0.0024, +0.0662]  excludes 0
+rng seed     4: +0.0340  [+0.0004, +0.0677]  excludes 0
+rng seed 12345: +0.0336  [-0.0018, +0.0655]  CROSSES 0
+```
+
+The point estimate is stable at +0.034; **the conclusion is not.** The lower
+bound wanders between +0.0026 and -0.0018, so whether this comparison is
+"significant" depends on the RNG seed rather than on the data. Raising to 8,000
+resamples on seed 0 gives [+0.0014, +0.0679], still within noise of zero.
+
+**Therefore: no ranking comparison on `protein_cluster` is resolved.** Report it
+as unresolved, not as "real, barely". A result whose sign of conclusion flips
+with a bootstrap seed is not a result.
+
+**Multiplicity, not previously accounted for.** `ranking_comparison.json` holds
+18 comparisons at 95%, so roughly one false positive is expected by chance with
+no correction applied. The single marginal survivor is exactly what multiplicity
+predicts. No correction has been made; M4 should either apply one or report the
+comparisons as exploratory. Recording this rather than fixing it, because the
+honest fix is a decision about how the results are framed.
+
+**What this does NOT touch.** The RMSE/Spearman divergence stands: on
+`protein_cluster` the MLP's RMSE is worse than predicting the training mean
+(1.370 against 1.331) while its Spearman is not worse than the other models'.
+The finding is that error and ranking disagree, and it never depended on the MLP
+ranking *best* - only on it not ranking worse while scoring worse. The retracted
+claim was a stronger one layered on top.
+
+**Confirmed unchanged:** the M2 rerun that regenerated the prediction files
+reproduces the verified RMSEs to four decimals (protein_cluster 1.3309 / 1.2373 /
+1.3252; both_new entity_mean 1.4599). `entity_mean` on `both_new` now reports
+Spearman NaN, correctly - it is a constant predictor there, which is the
+construction consequence already documented in `docs/splits.md`.
+
+---
+
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The
