@@ -1440,6 +1440,46 @@ exploratory.
 
 ---
 
+### Decision 10 - DECIDED: the ranking comparisons are exploratory
+
+**Decided by the owner, 2026-12-22.** No multiplicity correction is applied. The
+eighteen ranking comparisons in `docs/assets/ranking_comparison.json` are
+reported as exploratory.
+
+**Reason.** This is a benchmark study whose question is how much harder each
+split is, not which model wins a significance test. A Bonferroni or
+Benjamini-Hochberg correction across eighteen comparisons would buy a
+family-wise error rate the study never needed, at the cost of implying the
+comparisons were a pre-registered family - which they were not. Calling them
+exploratory is the accurate description of what they are.
+
+**What this obliges M4 to do, so the label is not decoration:**
+
+- state in the results section that the ranking comparisons are exploratory,
+  with no multiplicity correction, and that about one false positive is
+  expected by chance among eighteen intervals at 95%
+- not describe any individual comparison as "significant"
+- keep `correction_applied: null` in the JSON, which now records a decision
+  rather than an omission
+- carry the seed-stability verdict (resolved / unresolved / seed-dependent)
+  as the only verdict column, since it is about reproducibility and remains
+  valid regardless of this decision
+- draw the headline from the split ordering and the RMSE-versus-ranking
+  divergence, which do not rest on any single comparison
+
+**What it does not change.** The RMSE comparisons against each split's
+global-mean floor are a different matter: those are the study's primary
+measurements, they are bootstrapped with CIs, and `protein_cluster` and
+`both_new` exceeding 1.000 of floor does not depend on the ranking table at all.
+
+| Choice | Reason |
+| --- | --- |
+| No correction | the comparisons are not a pre-registered family; correcting would imply they were |
+| Say so explicitly | an uncorrected family reported without saying so is the actual error, not the lack of correction |
+| Keep the seed verdict | it measures reproducibility, which is orthogonal to multiplicity |
+
+---
+
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The
