@@ -1190,6 +1190,61 @@ split, where this same model looks respectable at 0.647 of the floor.
 
 ---
 
+### M3 cross-check: the split ordering survives a fourth model, and a calibration split opens up
+
+Verified against `docs/assets/m3_mlp_results.json`, not taken on report. The
+ESM-2 + Morgan MLP wins on no split and ties on one, and on the two protein
+splits it does **worse than ignoring the input entirely**: `protein_cluster`
+1.370 against a floor of 1.331 (1.030 of floor), `both_new` 1.587 against 1.460
+(1.087). The difficulty ordering M1 predicted is intact under a fourth model,
+and `protein_cluster` remains the discriminating split - still the only one
+where a model scores worse than the floor.
+
+**The finding that matters is the divergence between ranking and magnitude.**
+On both protein splits the MLP has the best Spearman of any model while scoring
+the worst RMSE:
+
+```
+                 Spearman: MLP   entity_mean   nearest_nb      RMSE / floor
+protein_cluster        0.282         0.265        0.248            1.030
+new_protein            0.514         0.402        0.502            0.893
+```
+
+So it is **badly calibrated rather than signal-free**: it orders drug-protein
+pairs better than anything else tried while getting the absolute pKd wrong. A
+paper reporting only Spearman on `protein_cluster` could truthfully call this
+the best model, and a paper reporting only RMSE could truthfully call it worse
+than useless. Both would be citing the same five runs. This is the clearest
+argument in the project for reporting a correlation metric and an error metric
+together, and it was only visible because both were recorded.
+
+**Caveat, recorded so it is not overclaimed later.** On `protein_cluster` the
+margin is 0.282 against 0.265, a gap of 0.017, with a seed spread of 0.008 and
+**no confidence interval computed for the M2 Spearman values**. "Best Spearman"
+is true as measured but has *not* been shown to be outside noise. The
+`new_protein` gap over entity_mean (0.514 vs 0.402) is wide; the one over
+nearest-neighbour (0.502) is not. M4 must either compute CIs for Spearman or
+state the comparison as unresolved.
+
+**Hypothesis for M5, explicitly untested.** A model that ranks well but scores
+badly is the profile a monotone recalibration fixes, because rank-preserving
+rescaling cannot change Spearman but can change RMSE. Two candidate M5
+directions follow from that - recalibrating MLP predictions on validation, or
+combining the MLP's ranking with entity-mean magnitudes. **Neither has been
+tried and neither is predicted to work**; they are recorded as leads grounded in
+a measured observation, not as results.
+
+Also logged from M3: five seeds justified themselves, now documented in
+`docs/splits.md` next to the tune-once rule; and ESM-2's 1,022-residue limit
+truncates 171 of 1,409 sequences (12.1%), median 274 residues discarded, max
+3,106, with nothing guaranteeing the binding site survives.
+
+Correctly **not** claimed by the second session: that deep learning cannot beat
+these baselines on this data. The grid was 4 points on one split, the ESM-2 is
+the smallest released, and mean-pooling discards position.
+
+---
+
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The

@@ -105,6 +105,19 @@ synthetic fixture both recover the 6 built families exactly, but that fixture
 has no indels and no remote homologs, which are precisely the hard cases - so it
 is evidence the code works, **not** evidence the methods agree on real data.
 
+## Several model seeds, for the same reason as tune-once
+
+The noise argument that governs tuning also governs how many times a stochastic
+model is run. M3 measured it: on `new_protein` five seeds of the same MLP, with
+identical hyperparameters, span **RMSE 1.284 to 1.392**. One seed early-stopped
+with its best epoch at 1 (seven epochs run, patience 6) and produced the worst
+result in the set.
+
+A single seed would therefore have been luck in one direction or the other, by
+a margin comparable to the differences between models. **Report the mean and
+spread across seeds, never one run.** Five is the number used here; it is a
+budget choice, not a derived one.
+
 ## A testable consequence of the both_new guarantee
 
 The leakage tests assert that for `both_new`, no test drug and no test protein
