@@ -148,8 +148,12 @@ curl.exe -o NUL -w "%{http_code}" -L https://dataverse.harvard.edu/api/info/vers
   `pKd = -log10(Kd * 1e-9)`, computed directly - not TDC's pseudocount version.
 - ~~**Duplicate-pair handling is undecided.**~~ **Settled:** see the log.
 - ~~**The 10 uM spike is undecided.**~~ **Settled 2026-12-22:** dropped; 22,184
-  rows removed, 25,224 pairs remain. See the log for the options considered and
-  the limitations this carries.
+  rows removed, 25,224 pairs remain. **Verified against BindingDB's TSV format
+  specification**, which states that Kd values "are occasionally reported as
+  '>X' ... following the source format" - the qualifier sits in the value column
+  and TDC stripped it. No longer a hypothesis. See the log.
+- **A second sentinel at 100 uM is unhandled**: 493 raw rows, 322 pairs at
+  pKd 4.0. Same argument, far weaker evidence (0.74% of rows). Owner's call.
 - **Implausibly tight values (6 pairs above pKd 12) are undecided.** Kept for now.
 - **M1 split counts are stale**: they were measured on the 46,083-pair table.
 - **MMseqs2 vs the 3-mer approximation has not been compared on real

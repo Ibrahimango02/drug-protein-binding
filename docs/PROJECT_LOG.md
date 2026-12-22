@@ -752,6 +752,81 @@ than one `Drug_ID`, is **0** at both stages.
 
 ---
 
+## Decision 7 verified against BindingDB's documentation
+
+**Date:** 2026-12-22 · **Status:** the censoring hypothesis is **confirmed as a
+mechanism** by BindingDB's own file-format specification. Decision 7 stands, and
+the README can now cite a source instead of calling it a hypothesis.
+
+Decision 7 dropped 22,184 rows on the reasoning that 10,000 nM is a screening
+cut-off rather than a measurement. That reasoning was explicitly unverified. It
+has now been checked.
+
+**What the source says.** BindingDB, *Tab-Separated Value (TSV) Files from
+BindingDB*, 7 July 2025, in the column definitions:
+
+> **Kd (nM)** Real. >0 (values are occasionally reported as ">X", where X is
+> Real, following the source format.)
+
+The same sentence appears for `Ki (nM)`, `IC50 (nM)` and `EC50 (nM)`.
+
+Two things follow directly:
+
+1. **Censored affinities exist in BindingDB and are real.** "Weaker than X" is a
+   normal, documented kind of record, not a data-entry error.
+2. **The qualifier lives inside the value column, as text.** The TSV has no
+   separate relation field, so `">10000"` is the literal cell contents. Any
+   consumer that coerces that column to a number must either drop the row or
+   strip the `>`.
+
+TDC's `bindingdb_kd.tab` is numeric throughout — 0 of 66,434 `Y` values fail to
+parse as a float. So TDC did one of those two things, and the distribution says
+which:
+
+```
+exactly         10 nM :    192  ( 0.29%)
+exactly        100 nM :    203  ( 0.31%)
+exactly      1,000 nM :    759  ( 1.14%)
+exactly     10,000 nM : 32,204  (48.48%)   <-
+exactly    100,000 nM :    493  ( 0.74%)
+exactly  1,000,000 nM :     87  ( 0.13%)
+exactly 10,000,000 nM :     33  ( 0.05%)
+```
+
+This is not a general preference for round numbers: every other decade sits
+below 1.2%, while one specific value — the standard 10 µM screening
+concentration — holds nearly half the file. Had TDC dropped qualified rows, that
+peak could not exist. The `>` was stripped and the threshold kept as though it
+were a measurement.
+
+**Why this matters beyond this project:** TDC's documentation does not mention
+qualifiers, filtering or censoring anywhere, and `harmonize_affinities` addresses
+only duplicate pairs. A user taking `BindingDB_Kd` at face value trains on a
+label where 48% of rows mean "no binding detected" and nothing warns them.
+
+**What is still NOT verified, and cannot be from this file:** which individual
+rows carried a `>`. Stripping is irreversible, and TDC's export keeps no
+provenance columns — no `Curation/DataSource`, no assay identifier. The
+inference is from the aggregate distribution plus the documented mechanism, not
+from any single record. Confirming row by row would mean re-downloading
+BindingDB's own TSV (434 MB non-binned plus 162 MB binned, as of 2026-12-10) and
+re-joining on ligand and target, which is out of proportion to the decision it
+would confirm.
+
+**A second, smaller sentinel is now visible and is NOT handled:** 493 raw rows
+at exactly 100,000 nM (100 µM), which survive cleaning as 322 pairs at pKd 4.0.
+The same argument applies to them, but at 0.74% of rows the evidence is far
+weaker than for the 10 µM peak and the effect on any metric is small. Flagged
+for the owner; nothing done.
+
+**Source:** <https://www.bindingdb.org/rwd/bind/chemsearch/marvin/BindingDB-TSV-Format.pdf>
+(linked from <https://www.bindingdb.org/rwd/bind/info.jsp>). The download page
+also documents a related split: as of late 2026 BindingDB ships "binned data"
+— "affinities (e.g. IC50s) specified with > and/or < signs in the source
+document" — in a separate `BindingDB_All_Bin` file from the non-binned data.
+
+---
+
 ## Still outstanding
 
 - **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
