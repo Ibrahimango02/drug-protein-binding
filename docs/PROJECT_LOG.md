@@ -1580,6 +1580,52 @@ found.
 
 ---
 
+### Audit of the cross-session staging gap: one instance, and the audit's own limit
+
+**Ran the check the second session asked for.** Its finding is confirmed exactly:
+`50f0dc3` adds this session's entry heading *and* a paragraph written in the
+other session ("Matching the expected answer is not a reason to lower the bar"),
+which was uncommitted in the shared tree when the commit was staged.
+
+Three checks, all on `docs/PROJECT_LOG.md`:
+
+1. **Sentence provenance.** Ten distinctive sentences known to be written here,
+   traced with `git log -S`: **all ten land in the commit that intended them.**
+   No content of this session's appears in a commit attributed to the other.
+2. **Entry provenance.** Every `##`/`###` heading ever added to the log landed in
+   the commit whose message describes it - one entry per commit, no exceptions
+   across 25 commits.
+3. **Edits to existing entries.** Exactly one commit added text without adding a
+   heading: `7c8aa2c`, "Correct the outstanding list", which is precisely what
+   its message says it does.
+
+**The limit, stated because it matters more than the result.** None of these
+checks could have found `50f0dc3`. It added a heading *and* foreign text, so
+check 3 misses it; the foreign text was not a sentence this session wrote, so
+check 1 misses it; the entry heading was legitimately its own, so check 2 misses
+it. **It was found by the other session running `git log -S` on a sentence it
+remembered writing** - that is, by someone who already knew what to look for.
+
+So the hypothesis that this has happened before is **narrowed, not settled.**
+Entry-level sweeps are ruled out. Paragraph-level sweeps inside a commit that
+also adds its own heading - exactly `50f0dc3`'s shape - remain undetectable
+without per-paragraph attribution that neither session kept.
+
+**History deliberately not rewritten.** Both sessions agree. `50f0dc3` holds a
+paragraph its message does not describe and `be3a576` lacks a log change its
+message implies; rewriting pushed commits so the record looks tidier than the
+process actually was would invert the purpose of keeping the log. The commits
+stand and this entry explains them.
+
+| Choice | Reason |
+| --- | --- |
+| Audit by sentence, heading and heading-less edit | three cheap independent angles; all reproducible from `git log` |
+| Report the audit's blind spot | an audit whose limits are unstated reads as a clean bill of health |
+| Leave both commits as they are | the log exists to record what happened, not to look orderly |
+| Do not add the rule to `CLAUDE.md` here | it is the owner's file and both sessions are affected parties |
+
+---
+
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The
