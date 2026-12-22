@@ -560,6 +560,29 @@ and no sensitivity analysis over them has been done.
 
 ---
 
+### Process note: a commit corrupted this file's encoding
+
+Commit `a62f4fd` wrote three Windows-1252 bytes into this log - 0x97 (em dash)
+twice and 0xB7 (middot) once - leaving the rest UTF-8 and the file in mixed
+encoding. It stopped being valid text and editing tools refused it. Caught by
+the second session and repaired in `6fd55a5`; 0 replacement characters, so
+nothing was lost.
+
+Cause, confirmed rather than guessed: Python's `pathlib.write_text()` uses the
+*locale* encoding, which is `cp1252` here, not UTF-8. Reproduced directly -
+`write_text("em dash \u2014")` emits `b"\x97"`, while passing
+`encoding="utf-8"` emits the correct `b"\xe2\x80\x94"`.
+
+A rule was added to `CLAUDE.md` because this will recur otherwise: the same trap
+applies to `read_text()`, and to PowerShell's `Set-Content` and `Out-File`.
+Reading a UTF-8 file with the locale default is the more dangerous direction,
+since it corrupts content that was already correct.
+
+An audit of all 21 tracked files after the repair found every one decoding as
+UTF-8, with no replacement characters and no mojibake.
+
+---
+
 ## Still outstanding
 
 - **M0/M2 blocker: the 10 µM spike.** Owner's decision, see above. M2 should
