@@ -75,7 +75,8 @@ def main() -> int:
 
     print()
     print(f"pairs kept .................. {report.pairs_total:,}")
-    print(f"unique drugs ................ {df['Drug'].nunique():,}")
+    print(f"unique drug structures ...... {df['Drug'].nunique():,}")
+    print(f"unique Drug_IDs ............. {df['Drug_ID'].nunique():,}  (splits group on this)")
     print(f"unique proteins (sequence) .. {df['Protein_Key'].nunique():,}")
     print(f"unique Target_IDs ........... {report.unique_target_ids:,}")
     print(f"rows with no Target_ID (raw)  {report.rows_missing_target_id:,}")
@@ -98,7 +99,8 @@ def main() -> int:
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(CLEAN_PATH, sep="\t", index=False, encoding="utf-8")
     payload = report.to_dict() | {
-        "unique_drugs": int(df["Drug"].nunique()),
+        "unique_drug_structures": int(df["Drug"].nunique()),
+        "unique_drug_ids": int(df["Drug_ID"].nunique()),
         "unique_proteins_by_sequence": int(df["Protein_Key"].nunique()),
         "pkd_min": float(df["pKd"].min()),
         "pkd_max": float(df["pKd"].max()),

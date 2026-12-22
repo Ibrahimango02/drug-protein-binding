@@ -45,7 +45,13 @@ def main() -> int:
     df = pd.read_csv(CLEAN_PATH, sep="\t", encoding="utf-8")
     raw_rows = sum(1 for _ in RAW_PATH.open(encoding="utf-8")) - 1
 
-    n_drugs = int(df["Drug"].nunique())
+    # "How many drugs?" has two correct answers and they differ by 25 here.
+    # Distinct structures is what a fingerprint model sees; distinct Drug_IDs is
+    # what the cold-drug splits group on. Both are reported, named, so the M4
+    # table cannot quietly pick one and call it "drugs".
+    n_drug_smiles = int(df["Drug"].nunique())
+    n_drug_ids = int(df["Drug_ID"].nunique())
+    n_drugs = n_drug_smiles
     n_proteins = int(df["Protein_Key"].nunique())
     pkd = df["pKd"]
 
@@ -55,10 +61,27 @@ def main() -> int:
         "label": "pKd = -log10(Kd in molar), converted from TDC's nM Kd",
         "raw_rows": raw_rows,
         "pairs": int(len(df)),
-        "unique_drugs": n_drugs,
+        "unique_drug_structures": n_drug_smiles,
+        "unique_drug_ids": n_drug_ids,
         "unique_proteins_by_sequence": n_proteins,
         "unique_target_ids": int(df["Target_ID"].nunique()),
         "pairs_missing_target_id": int(df["Target_ID"].isna().sum()),
+        "identity_audit": {
+            "note": (
+                "Splits group drugs on Drug_ID and proteins on Protein_Key "
+                "(the sequence). These counts say whether either key can put "
+                "one entity on both sides of a split."
+            ),
+            "structures_with_multiple_drug_ids": int(
+                (df.groupby("Drug")["Drug_ID"].nunique() > 1).sum()
+            ),
+            "drug_ids_with_multiple_structures": int(
+                (df.groupby("Drug_ID")["Drug"].nunique() > 1).sum()
+            ),
+            "sequences_with_multiple_target_ids": int(
+                (df.groupby("Target")["Target_ID"].nunique() > 1).sum()
+            ),
+        },
         "possible_pairs": n_drugs * n_proteins,
         "matrix_density": len(df) / (n_drugs * n_proteins),
         "pairs_with_repeat_measurements": int((df["n_measurements"] > 1).sum()),
@@ -111,7 +134,13 @@ def main() -> int:
     FIGURE_PATH.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE_PATH)
 
-    for key in ("raw_rows", "pairs", "unique_drugs", "unique_proteins_by_sequence"):
+    for key in (
+        "raw_rows",
+        "pairs",
+        "unique_drug_structures",
+        "unique_drug_ids",
+        "unique_proteins_by_sequence",
+    ):
         print(f"{key:<30} {stats[key]:,}")
     print(f"{'matrix_density':<30} {stats['matrix_density']:.4%}")
     print(
