@@ -162,6 +162,63 @@ def paired_bootstrap_difference(
     }
 
 
+#: Bootstrap RNG seeds a verdict must agree across. A conclusion that depends
+#: on which one was picked is Monte-Carlo noise, not a result. Seed 12345 is
+#: kept deliberately: it is the one that exposed this, and dropping it would be
+#: choosing the seeds that give the answer we liked.
+VERDICT_SEEDS = (0, 1, 2, 3, 4, 7, 2026, 12345, 99999)
+
+
+def robust_difference(
+    y_true: np.ndarray,
+    pred_a,
+    pred_b: np.ndarray,
+    metric,
+    resamples: int = 2000,
+    rng_seeds=VERDICT_SEEDS,
+    level: float = 0.95,
+) -> dict:
+    """`paired_bootstrap_difference` repeated over several bootstrap RNG seeds.
+
+    A 95% interval whose bound sits a thousandth from zero is decided by the
+    Monte-Carlo error of the resampling itself, not by the data: re-running it
+    with a different RNG seed flips the verdict. That happened here - the MLP's
+    +0.034 Spearman edge over nearest-neighbour on protein_cluster "excluded
+    zero" under eight seeds and crossed it under a ninth. Raised by the other
+    session and reproduced.
+
+    So a difference counts as resolved only when EVERY seed agrees. Reporting
+    `seed_agreement` below 1.0 is the honest output; picking the agreeable
+    seeds would not be.
+    """
+    runs = [
+        paired_bootstrap_difference(
+            y_true, pred_a, pred_b, metric,
+            resamples=resamples, seed=s, level=level,
+        )
+        for s in rng_seeds
+    ]
+    finite = [r for r in runs if np.isfinite(r["difference_mean"])]
+    if not finite:
+        return {
+            "difference_mean": float("nan"), "ci_low": float("nan"),
+            "ci_high": float("nan"), "resolved": False,
+            "seed_agreement": float("nan"), "seeds_tried": len(runs),
+            "seed_dependent": False,
+        }
+    excluding = [r["excludes_zero"] for r in finite]
+    return {
+        "difference_mean": float(np.mean([r["difference_mean"] for r in finite])),
+        # the widest interval seen, so the reported bound is not the luckiest one
+        "ci_low": float(min(r["ci_low"] for r in finite)),
+        "ci_high": float(max(r["ci_high"] for r in finite)),
+        "resolved": all(excluding),
+        "seed_agreement": float(np.mean(excluding)),
+        "seeds_tried": len(finite),
+        "seed_dependent": any(excluding) and not all(excluding),
+    }
+
+
 def _is_constant(values: np.ndarray) -> bool:
     return bool(np.ptp(values) <= CONSTANT_TOLERANCE)
 

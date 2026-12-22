@@ -289,3 +289,55 @@ def test_bootstrap_returns_nan_for_a_constant_predictor():
     out = paired_bootstrap_difference(y, const, const, spearman, resamples=50)
     assert np.isnan(out["difference_mean"])
     assert out["excludes_zero"] is False
+
+
+def test_robust_difference_refuses_a_seed_dependent_verdict():
+    """The bug this exists for: a verdict that flips with the bootstrap RNG.
+
+    Built so the true difference is tiny relative to the noise, which is the
+    regime where one RNG seed excludes zero and the next does not.
+    """
+    from dpb.metrics import robust_difference
+
+    rng = np.random.default_rng(7)
+    y = rng.normal(size=250)
+    a = y + rng.normal(scale=1.5, size=250)
+    b = y + rng.normal(scale=1.55, size=250)
+    out = robust_difference(
+        y, a, b, spearman, resamples=200, rng_seeds=tuple(range(6))
+    )
+    assert not out["resolved"]
+    assert 0.0 <= out["seed_agreement"] <= 1.0
+    assert out["seeds_tried"] == 6
+
+
+def test_robust_difference_keeps_a_difference_that_holds_everywhere():
+    from dpb.metrics import robust_difference
+
+    rng = np.random.default_rng(8)
+    y = rng.normal(size=400)
+    good = y + rng.normal(scale=0.2, size=400)
+    poor = y + rng.normal(scale=3.0, size=400)
+    out = robust_difference(
+        y, good, poor, spearman, resamples=200, rng_seeds=tuple(range(6))
+    )
+    assert out["resolved"]
+    assert out["seed_agreement"] == 1.0
+    assert not out["seed_dependent"]
+
+
+def test_robust_difference_reports_the_widest_interval_not_the_luckiest():
+    from dpb.metrics import paired_bootstrap_difference, robust_difference
+
+    rng = np.random.default_rng(9)
+    y = rng.normal(size=200)
+    a = y + rng.normal(scale=1.0, size=200)
+    b = y + rng.normal(scale=1.3, size=200)
+    seeds = tuple(range(5))
+    out = robust_difference(y, a, b, spearman, resamples=200, rng_seeds=seeds)
+    singles = [
+        paired_bootstrap_difference(y, a, b, spearman, resamples=200, seed=s)
+        for s in seeds
+    ]
+    assert out["ci_low"] == pytest.approx(min(s["ci_low"] for s in singles))
+    assert out["ci_high"] == pytest.approx(max(s["ci_high"] for s in singles))

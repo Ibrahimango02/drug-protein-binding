@@ -1163,20 +1163,67 @@ the models are equal.
 | Split | Comparison | Difference | 95% CI | Verdict |
 | --- | --- | ---: | :---: | --- |
 | protein_cluster | mlp − entity_mean | +0.018 | −0.015 … +0.051 | **unresolved** |
-| protein_cluster | mlp − nearest_neighbour | +0.034 | +0.002 … +0.066 | real, barely |
+| protein_cluster | mlp − nearest_neighbour | +0.034 | −0.002 … +0.069 | **seed-dependent, unresolved** |
 | protein_cluster | nearest_neighbour − entity_mean | −0.016 | −0.043 … +0.010 | **unresolved** |
 | new_protein | mlp − entity_mean | +0.112 | +0.018 … +0.155 | real |
 | new_protein | mlp − nearest_neighbour | +0.012 | −0.083 … +0.054 | **unresolved** |
 | scaffold | mlp − nearest_neighbour | −0.114 | −0.149 … −0.077 | real (MLP worse) |
 | both_new | mlp − nearest_neighbour | −0.036 | −0.130 … +0.043 | **unresolved** |
 
+### Second correction — the one survivor was noise too
+
+**Date:** 2026-12-22. The table above kept `mlp − nearest_neighbour` on
+`protein_cluster` as real: +0.034, interval +0.002 to +0.066. It cleared zero by
+0.002. The other session re-ran the procedure from the saved predictions
+changing **only the bootstrap's own RNG seed**, and the verdict flipped.
+Reproduced here independently, nine seeds, 2,000 resamples, everything else
+identical:
+
+| Bootstrap RNG seed | Difference | 95% CI | Verdict |
+| ---: | ---: | :---: | --- |
+| 0 | +0.0345 | +0.0026 … +0.0689 | excludes zero |
+| 1 | +0.0341 | +0.0014 … +0.0661 | excludes zero |
+| 4 | +0.0340 | +0.0004 … +0.0677 | excludes zero |
+| **12345** | **+0.0336** | **−0.0018 … +0.0655** | **crosses zero** |
+| 99999 | +0.0334 | +0.0024 … +0.0666 | excludes zero |
+
+The point estimate is stable to three decimals. The *conclusion* is not. At
+20,000 resamples on seed 0 the interval is +0.0015 to +0.0676 — still pinned
+against zero, which confirms rather than settles it. **A finding whose
+significance depends on which random seed was picked is not a finding.**
+
+**Fixed in code, not just in prose.** `robust_difference` in `dpb/metrics.py`
+now repeats every comparison across nine bootstrap RNG seeds and reports it as
+resolved only if **all nine agree**; the interval printed is the **widest** of
+the nine, not the most flattering. Seed 12345 is in that list deliberately —
+removing the seed that exposed this would be choosing the seeds that give the
+answer we liked. `test_robust_difference_refuses_a_seed_dependent_verdict`
+pins the behaviour.
+
+Re-run result: **9 of 18 comparisons resolved**, and **every ranking comparison
+on `protein_cluster` is unresolved**, the marginal one flagged seed-dependent
+at 89% agreement.
+
+**Multiplicity, raised by the other session and left open deliberately.** The
+file holds 18 comparisons at 95% with no correction, so roughly one apparent
+effect is expected by chance even if nothing is real — and the single marginal
+survivor was exactly what that predicts. Whether M4 applies a formal correction
+or presents the whole table as exploratory is a presentation decision for the
+owner. It is recorded in `ranking_comparison.json` under `multiplicity` with
+`correction_applied: null` so it cannot be forgotten, and is **not** silently
+applied.
+
+**Two overclaims in one entry, same cause.** Both times the most favourable
+reading of a small number was taken, and both times the number did not support
+it. Recorded as a pattern, not as two separate slips.
+
 **So the corrected claim is narrower than the original.** On `protein_cluster`
-the MLP's edge over `entity_mean` — the comparison the first version of this
-entry led with — **does not survive**. What survives is weaker and still worth
-reporting: the MLP ranks better than `nearest_neighbour` on `protein_cluster`
-(+0.034, only just excluding zero) and better than `entity_mean` on
-`new_protein` (+0.112). Everywhere else its ranking is either indistinguishable
-or, on `scaffold`, clearly worse.
+**no ranking comparison survives at all** — not the `entity_mean` one this
+entry originally led with, and not the `nearest_neighbour` one the first
+correction kept. The only MLP ranking advantage left anywhere is over
+`entity_mean` on `new_protein` (+0.112, resolved across all nine seeds).
+Everywhere else its ranking is either indistinguishable or, on `scaffold` and
+`new_drug`, resolved as clearly **worse** than nearest-neighbour.
 
 The underlying observation holds regardless: the MLP's RMSE on
 `protein_cluster` is worse than predicting the mean while its ranking is not,

@@ -28,27 +28,32 @@ five seeds, so it covers seed noise as well as sampling noise.
 
 ## Paired differences
 
+**9 of 18 comparisons are resolved.** No
+multiplicity correction is applied: at 95% across this many tests,
+roughly one apparent effect is expected by chance. Whether to correct
+or to call these exploratory is a presentation decision, left open.
+
 Each resample scores both models on the same drawn pairs. An interval
 containing zero means **unresolved at this test size** — not that the
 models are equal.
 
-| Split | Comparison | Difference | 95% CI | Verdict |
+| Split | Comparison | Difference | 95% CI (widest of 9 seeds) | Verdict |
 | --- | --- | ---: | :---: | --- |
-| random | mlp − entity_mean | +0.107 | +0.082–+0.130 | real |
-| random | mlp − nearest_neighbour | -0.038 | -0.061–-0.019 | real |
-| random | nearest_neighbour − entity_mean | +0.145 | +0.127–+0.164 | real |
-| new_drug | mlp − entity_mean | +0.037 | -0.012–+0.078 | **unresolved** |
-| new_drug | mlp − nearest_neighbour | -0.119 | -0.166–-0.081 | real |
-| new_drug | nearest_neighbour − entity_mean | +0.156 | +0.137–+0.177 | real |
-| new_protein | mlp − entity_mean | +0.112 | +0.018–+0.155 | real |
-| new_protein | mlp − nearest_neighbour | +0.012 | -0.083–+0.054 | **unresolved** |
-| new_protein | nearest_neighbour − entity_mean | +0.100 | +0.077–+0.124 | real |
-| scaffold | mlp − entity_mean | -0.007 | -0.043–+0.034 | **unresolved** |
-| scaffold | mlp − nearest_neighbour | -0.114 | -0.149–-0.077 | real |
-| scaffold | nearest_neighbour − entity_mean | +0.107 | +0.084–+0.131 | real |
-| protein_cluster | mlp − entity_mean | +0.018 | -0.015–+0.051 | **unresolved** |
-| protein_cluster | mlp − nearest_neighbour | +0.034 | +0.002–+0.066 | real |
+| random | mlp − entity_mean | +0.107 | +0.082–+0.130 | resolved |
+| random | mlp − nearest_neighbour | -0.038 | -0.061–-0.020 | resolved |
+| random | nearest_neighbour − entity_mean | +0.145 | +0.127–+0.164 | resolved |
+| new_drug | mlp − entity_mean | +0.038 | -0.013–+0.081 | **unresolved** |
+| new_drug | mlp − nearest_neighbour | -0.119 | -0.167–-0.080 | resolved |
+| new_drug | nearest_neighbour − entity_mean | +0.156 | +0.135–+0.177 | resolved |
+| new_protein | mlp − entity_mean | +0.112 | +0.016–+0.155 | resolved |
+| new_protein | mlp − nearest_neighbour | +0.012 | -0.083–+0.055 | **unresolved** |
+| new_protein | nearest_neighbour − entity_mean | +0.100 | +0.076–+0.123 | resolved |
+| scaffold | mlp − entity_mean | -0.007 | -0.045–+0.034 | **unresolved** |
+| scaffold | mlp − nearest_neighbour | -0.114 | -0.150–-0.074 | resolved |
+| scaffold | nearest_neighbour − entity_mean | +0.106 | +0.081–+0.131 | resolved |
+| protein_cluster | mlp − entity_mean | +0.018 | -0.018–+0.054 | **unresolved** |
+| protein_cluster | mlp − nearest_neighbour | +0.034 | -0.002–+0.069 | **seed-dependent** (89%) — unresolved |
 | protein_cluster | nearest_neighbour − entity_mean | -0.016 | -0.043–+0.010 | **unresolved** |
 | both_new | mlp − entity_mean | n/a | n/a | constant predictor |
-| both_new | mlp − nearest_neighbour | -0.036 | -0.130–+0.043 | **unresolved** |
+| both_new | mlp − nearest_neighbour | -0.035 | -0.136–+0.048 | **unresolved** |
 | both_new | nearest_neighbour − entity_mean | n/a | n/a | constant predictor |

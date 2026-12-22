@@ -62,7 +62,7 @@ COMPARISONS = (
 def main() -> int:
     import numpy as np
 
-    from dpb.metrics import bootstrap_metric_ci, paired_bootstrap_difference, spearman
+    from dpb.metrics import bootstrap_metric_ci, robust_difference, spearman
 
     for path, hint in ((M2_PRED, "run_baselines.py"), (M3_PRED, "run_mlp.py")):
         if not path.exists():
@@ -105,14 +105,20 @@ def main() -> int:
                       f"[{lo:.3f}, {hi:.3f}]")
 
         for a, b in COMPARISONS:
-            result = paired_bootstrap_difference(
+            result = robust_difference(
                 y, predictions[a], predictions[b], spearman, resamples=RESAMPLES
             )
             comparisons.append({"split": kind, "a": a, "b": b, **result})
             if math.isnan(result["difference_mean"]):
                 print(f"{kind:<16} {a} - {b}: n/a (constant predictor)")
                 continue
-            verdict = "REAL" if result["excludes_zero"] else "unresolved"
+            if result["seed_dependent"]:
+                verdict = (f"SEED-DEPENDENT ({result['seed_agreement']:.0%} of "
+                           f"{result['seeds_tried']} seeds) - unresolved")
+            elif result["resolved"]:
+                verdict = "resolved"
+            else:
+                verdict = "unresolved"
             print(f"{kind:<16} {a} - {b}: {result['difference_mean']:+.3f} "
                   f"[{result['ci_low']:+.3f}, {result['ci_high']:+.3f}]  {verdict}")
         print()
@@ -120,9 +126,27 @@ def main() -> int:
     payload = {
         "method": (
             "Paired bootstrap on saved test predictions; MLP resamples also "
-            "draw one of five seeds, so intervals cover sampling and seed noise."
+            "draw one of five model seeds, so intervals cover sampling and "
+            "seed noise. Every verdict is required to hold across nine "
+            "bootstrap RNG seeds; the reported interval is the widest seen."
         ),
         "resamples": RESAMPLES,
+        "multiplicity": {
+            "comparisons": len(comparisons),
+            "level": 0.95,
+            "expected_false_positives_if_all_null": round(
+                0.05 * len([c for c in comparisons
+                            if c["seeds_tried"] and c["resolved"] is not None]), 2
+            ),
+            "correction_applied": None,
+            "note": (
+                "No multiplicity correction is applied. At 95% across this "
+                "many comparisons, roughly one apparent effect is expected by "
+                "chance alone. Whether M4 applies a correction or frames these "
+                "as exploratory is a presentation decision for the owner, not "
+                "one to make silently here."
+            ),
+        },
         "intervals": intervals,
         "comparisons": comparisons,
     }
@@ -173,15 +197,21 @@ def _write_table(intervals: list[dict], comparisons: list[dict]) -> None:
             f"| {row['split']} | {row['model']} | {row['spearman']:.3f} | "
             f"{row['ci_low']:.3f}–{row['ci_high']:.3f} |"
         )
+    resolved = sum(1 for r in comparisons if r.get("resolved"))
     lines += [
         "",
         "## Paired differences",
+        "",
+        f"**{resolved} of {len(comparisons)} comparisons are resolved.** No",
+        "multiplicity correction is applied: at 95% across this many tests,",
+        "roughly one apparent effect is expected by chance. Whether to correct",
+        "or to call these exploratory is a presentation decision, left open.",
         "",
         "Each resample scores both models on the same drawn pairs. An interval",
         "containing zero means **unresolved at this test size** — not that the",
         "models are equal.",
         "",
-        "| Split | Comparison | Difference | 95% CI | Verdict |",
+        "| Split | Comparison | Difference | 95% CI (widest of 9 seeds) | Verdict |",
         "| --- | --- | ---: | :---: | --- |",
     ]
     for row in comparisons:
@@ -191,7 +221,13 @@ def _write_table(intervals: list[dict], comparisons: list[dict]) -> None:
                 "constant predictor |"
             )
             continue
-        verdict = "real" if row["excludes_zero"] else "**unresolved**"
+        if row["seed_dependent"]:
+            verdict = (f"**seed-dependent** ({row['seed_agreement']:.0%}) "
+                       "— unresolved")
+        elif row["resolved"]:
+            verdict = "resolved"
+        else:
+            verdict = "**unresolved**"
         lines.append(
             f"| {row['split']} | {row['a']} − {row['b']} | "
             f"{row['difference_mean']:+.3f} | "
