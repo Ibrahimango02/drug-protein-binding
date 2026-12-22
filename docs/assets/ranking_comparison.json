@@ -6,7 +6,10 @@
     "level": 0.95,
     "expected_false_positives_if_all_null": 0.9,
     "correction_applied": null,
-    "note": "No multiplicity correction is applied. At 95% across this many comparisons, roughly one apparent effect is expected by chance alone. Whether M4 applies a correction or frames these as exploratory is a presentation decision for the owner, not one to make silently here."
+    "reporting": "exploratory",
+    "decided": "2026-12-22, by the project owner",
+    "note": "No multiplicity correction is applied. At 95% across this many comparisons, roughly one apparent effect is expected by chance alone. Whether M4 applies a correction or frames these as exploratory is a presentation decision for the owner, not one to make silently here.",
+    "not_addressed_by_seed_agreement": "The nine-seed agreement rule does NOT reduce this. All nine seeds resample the SAME test set, so agreement measures whether the computation reproduces, not whether the effect is real: a comparison can agree 9 of 9 and still be a false positive from one lucky draw of the test set, because every seed inherits that draw. On this dataset the two happened to flag the same row; that is a coincidence, not a property."
   },
   "intervals": [
     {

@@ -28,10 +28,31 @@ five seeds, so it covers seed noise as well as sampling noise.
 
 ## Paired differences
 
-**9 of 18 comparisons are resolved.** No
-multiplicity correction is applied: at 95% across this many tests,
-roughly one apparent effect is expected by chance. Whether to correct
-or to call these exploratory is a presentation decision, left open.
+**9 of 18 comparisons are resolved.** A
+verdict counts as resolved only if all nine bootstrap RNG seeds agree.
+
+**That rule is about reproducibility, not about being right.** All nine
+seeds resample the same test set, so agreement says the computation is
+stable — not that the effect is real. A comparison can agree 9 of 9 and
+still be a false positive from one lucky draw of the test set, because
+every seed inherits that same draw.
+
+**These comparisons are reported as exploratory.** No multiplicity
+correction is applied, and none is intended: at 95% across eighteen
+intervals, roughly one apparent effect is expected by chance alone.
+That is a separate problem from seed stability and is **not** fixed by
+the rule above. No individual comparison here should be called
+significant.
+
+Why not correct: a correction would imply these were a pre-registered
+family of tests. They were not — they were chosen after seeing the
+results. Reporting an uncorrected family *without saying so* is the
+error; saying so costs nothing. This is a benchmark study of how much
+harder each split is, not a contest between models.
+
+The study's conclusions do not rest on this table. The split ordering
+and the RMSE-versus-floor results are measured separately and would
+stand if this table were removed entirely.
 
 Each resample scores both models on the same drawn pairs. An interval
 containing zero means **unresolved at this test size** — not that the

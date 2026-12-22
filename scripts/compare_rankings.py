@@ -138,13 +138,30 @@ def main() -> int:
                 0.05 * len([c for c in comparisons
                             if c["seeds_tried"] and c["resolved"] is not None]), 2
             ),
+            # None records a DECISION, not an unfinished field: the owner
+            # chose on 2026-12-22 to report these as exploratory and apply no
+            # correction. Correcting eighteen comparisons would imply they were
+            # a pre-registered family, and they were not - they were chosen
+            # after seeing the results. An uncorrected family reported WITHOUT
+            # saying so is the actual error; saying so costs nothing.
             "correction_applied": None,
+            "reporting": "exploratory",
+            "decided": "2026-12-22, by the project owner",
             "note": (
                 "No multiplicity correction is applied. At 95% across this "
                 "many comparisons, roughly one apparent effect is expected by "
                 "chance alone. Whether M4 applies a correction or frames these "
                 "as exploratory is a presentation decision for the owner, not "
                 "one to make silently here."
+            ),
+            "not_addressed_by_seed_agreement": (
+                "The nine-seed agreement rule does NOT reduce this. All nine "
+                "seeds resample the SAME test set, so agreement measures "
+                "whether the computation reproduces, not whether the effect is "
+                "real: a comparison can agree 9 of 9 and still be a false "
+                "positive from one lucky draw of the test set, because every "
+                "seed inherits that draw. On this dataset the two happened to "
+                "flag the same row; that is a coincidence, not a property."
             ),
         },
         "intervals": intervals,
@@ -202,10 +219,31 @@ def _write_table(intervals: list[dict], comparisons: list[dict]) -> None:
         "",
         "## Paired differences",
         "",
-        f"**{resolved} of {len(comparisons)} comparisons are resolved.** No",
-        "multiplicity correction is applied: at 95% across this many tests,",
-        "roughly one apparent effect is expected by chance. Whether to correct",
-        "or to call these exploratory is a presentation decision, left open.",
+        f"**{resolved} of {len(comparisons)} comparisons are resolved.** A",
+        "verdict counts as resolved only if all nine bootstrap RNG seeds agree.",
+        "",
+        "**That rule is about reproducibility, not about being right.** All nine",
+        "seeds resample the same test set, so agreement says the computation is",
+        "stable — not that the effect is real. A comparison can agree 9 of 9 and",
+        "still be a false positive from one lucky draw of the test set, because",
+        "every seed inherits that same draw.",
+        "",
+        "**These comparisons are reported as exploratory.** No multiplicity",
+        "correction is applied, and none is intended: at 95% across eighteen",
+        "intervals, roughly one apparent effect is expected by chance alone.",
+        "That is a separate problem from seed stability and is **not** fixed by",
+        "the rule above. No individual comparison here should be called",
+        "significant.",
+        "",
+        "Why not correct: a correction would imply these were a pre-registered",
+        "family of tests. They were not — they were chosen after seeing the",
+        "results. Reporting an uncorrected family *without saying so* is the",
+        "error; saying so costs nothing. This is a benchmark study of how much",
+        "harder each split is, not a contest between models.",
+        "",
+        "The study's conclusions do not rest on this table. The split ordering",
+        "and the RMSE-versus-floor results are measured separately and would",
+        "stand if this table were removed entirely.",
         "",
         "Each resample scores both models on the same drawn pairs. An interval",
         "containing zero means **unresolved at this test size** — not that the",
