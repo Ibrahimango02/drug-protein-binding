@@ -120,8 +120,8 @@ placeholder** - the author writes that section himself.
 | Milestone | State |
 |---|---|
 | M0 | **Done**, committed. Data downloaded, cleaned, statistics and label plot generated. See `docs/PROJECT_LOG.md`. |
-| M1 | **Done**, committed, but **carries a protein-identity bug** - splits key on `Target_ID`, which is missing for 4,938 raw rows, so one protein can reach both train and test. Being fixed in the session that owns `dpb/splits.py`. |
-| M2 | **Blocked**, not on data but on a decision: 45.27% of cleaned pairs sit at exactly pKd 5.0 (10 uM). A baseline predicting 5.0 would be exactly right on nearly half the test set. See the log. |
+| M1 | **Done**, committed. Protein-identity bug fixed in `a62f4fd`: splits group on `Protein_Key` and raise on a missing grouping key. 91 tests pass. **Split counts need regenerating** on the 25,224-pair table. |
+| M2 | **Unblocked**, not started. The 10 uM censored rows are dropped (decision 7), leaving 25,224 pairs. M1 splits must be regenerated on that table first. |
 | M3-M6 | Not started. |
 
 ### The M0 blocker - resolved 2026-12-22
@@ -147,8 +147,11 @@ curl.exe -o NUL -w "%{http_code}" -L https://dataverse.harvard.edu/api/info/vers
   TDC's own `tdc/utils/label.py::convert_y_unit`. Conversion used is
   `pKd = -log10(Kd * 1e-9)`, computed directly - not TDC's pseudocount version.
 - ~~**Duplicate-pair handling is undecided.**~~ **Settled:** see the log.
-- **The 10 uM spike is undecided** and blocks M2.
-- **Implausibly tight values (6 pairs above pKd 12) are undecided.**
+- ~~**The 10 uM spike is undecided.**~~ **Settled 2026-12-22:** dropped; 22,184
+  rows removed, 25,224 pairs remain. See the log for the options considered and
+  the limitations this carries.
+- **Implausibly tight values (6 pairs above pKd 12) are undecided.** Kept for now.
+- **M1 split counts are stale**: they were measured on the 46,083-pair table.
 - **MMseqs2 vs the 3-mer approximation has not been compared on real
   sequences.** Both recover the synthetic fixture's families exactly, but that
   fixture has no indels or remote homologs. See `docs/splits.md`.

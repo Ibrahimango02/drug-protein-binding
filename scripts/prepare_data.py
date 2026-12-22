@@ -1,8 +1,12 @@
 """Clean the raw TDC BindingDB Kd table and write data/bindingdb_kd_clean.tsv.
 
-Run:  python scripts/prepare_data.py            (keeps the 13 pKd>12 rows)
+Run:  python scripts/prepare_data.py              (the decided pipeline)
+      python scripts/prepare_data.py --censored keep   (the undropped dataset)
       python scripts/prepare_data.py --high-pkd drop
-      python scripts/prepare_data.py --high-pkd cap
+
+By default this DROPS rows at exactly Kd = 10,000 nM, the 10 uM screening
+cut-off, per the owner's decision of 2026-12-22, and KEEPS the handful of pairs
+above pKd 12, which is still undecided.
 
 Prints the row count before and after every cleaning step, so the whole
 pipeline is auditable from the terminal. The decisions themselves, and the
@@ -31,6 +35,16 @@ REPORT_PATH = REPO_ROOT / "results" / "cleaning_report.json"
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--censored",
+        choices=("drop", "keep"),
+        default="drop",
+        help=(
+            "rows at exactly Kd = 10,000 nM (the 10 uM screening cut-off); "
+            "default drop, per the owner's decision. 'keep' reproduces the "
+            "undropped dataset."
+        ),
+    )
+    parser.add_argument(
         "--high-pkd",
         choices=("keep", "drop", "cap"),
         default="keep",
@@ -50,7 +64,7 @@ def main() -> int:
         return 1
 
     raw = pd.read_csv(RAW_PATH, sep="\t", encoding="utf-8")
-    df, report = clean(raw, high_pkd=args.high_pkd)
+    df, report = clean(raw, high_pkd=args.high_pkd, censored=args.censored)
 
     print(f"{'step':<26} {'before':>9} {'after':>9} {'removed':>9}  note")
     for step in report.steps:
@@ -69,6 +83,10 @@ def main() -> int:
     print(
         f"  of those, disagreeing >1 log  {report.pairs_disagreeing_over_1_log:,} "
         f"(worst {report.max_disagreement_log_units:.2f} log units)"
+    )
+    print(
+        f"rows at the 10 uM cut-off ... {report.censored_rows_found:,} "
+        f"(mode: {report.censored_mode})"
     )
     print(
         f"pairs with pKd > 12 ......... {report.implausible_pkd_rows:,} "

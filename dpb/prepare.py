@@ -36,8 +36,28 @@ needs no numerical guard, which is what lets us drop TDC's pseudocount.
      Target_ID loses 7% of the data without saying so, and the same protein can
      land in both train and test. Target_ID is kept alongside, for reporting.
 
-A seventh question - what to do about 13 rows whose pKd exceeds 12, up to 15.0
-(Kd = 1 femtomolar), which is tighter than affinities are generally measured -
+A seventh decision was added after the label distribution was first plotted:
+
+  7. Drop rows at exactly Kd = 10,000 nM (10 uM), the screening cut-off. 48% of
+     raw rows and 45% of collapsed pairs sat on this one value, which reads as
+     "no measurable binding at the highest concentration tested" recorded as
+     though it were a measurement. Keeping them means the benchmark largely
+     measures whether a model can tell a screening negative from a real reading,
+     a near-binary task, rather than how tightly things bind - and it flatters
+     every RMSE and caps every rank correlation. Dropping them costs 45% of the
+     data and leaves a benchmark with no non-binders in it, which is a real loss
+     and is stated as a limitation rather than hidden.
+
+     Applied BEFORE pairs are collapsed, so that a pair holding both a censored
+     row and a genuine measurement keeps the genuine one instead of having its
+     median dragged toward the cut-off.
+
+     `censored="keep"` reproduces the undropped dataset. The hypothesis that
+     these values are censored has NOT been verified against BindingDB's own
+     conventions, so the alternative stays runnable.
+
+An eighth question - what to do about the few pairs whose pKd exceeds 12 (up to
+14.0, i.e. Kd = 10 femtomolar), tighter than affinities are generally measured -
 is deliberately NOT decided here. `high_pkd` defaults to "keep" so that nothing
 is removed on a hunch. See the project log; the owner has not ruled on it.
 """
@@ -56,10 +76,16 @@ RAW_COLUMNS = ("ID1", "X1", "ID2", "X2", "Y")
 #: Kd at or above this (nM) is the assay ceiling: "no binding detected".
 CEILING_NM = 1e7
 
+#: The 10 uM screening cut-off. 45% of pairs sit on this exact value, which
+#: reads as left-censored ("no measurable binding at the highest concentration
+#: tested") recorded as though it were a measurement. See decision 7.
+CENSORED_NM = 1e4
+
 #: pKd above this is physically implausible; used only for *reporting*.
 IMPLAUSIBLE_PKD = 12.0
 
 HighPkd = Literal["keep", "drop", "cap"]
+Censored = Literal["drop", "keep"]
 
 
 @dataclass
@@ -90,6 +116,8 @@ class Report:
     unique_target_ids: int = 0
     implausible_pkd_rows: int = 0
     high_pkd_mode: str = "keep"
+    censored_mode: str = "drop"
+    censored_rows_found: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -112,6 +140,8 @@ class Report:
             "unique_target_ids": self.unique_target_ids,
             "implausible_pkd_rows": self.implausible_pkd_rows,
             "high_pkd_mode": self.high_pkd_mode,
+            "censored_mode": self.censored_mode,
+            "censored_rows_found": self.censored_rows_found,
         }
 
 
@@ -135,8 +165,12 @@ def kd_nm_to_pkd(kd_nm: "pd.Series | np.ndarray") -> np.ndarray:
     return -np.log10(kd * 1e-9)
 
 
-def clean(raw: pd.DataFrame, high_pkd: HighPkd = "keep") -> tuple[pd.DataFrame, Report]:
-    """Apply the six cleaning decisions. Returns the cleaned table and a report.
+def clean(
+    raw: pd.DataFrame,
+    high_pkd: HighPkd = "keep",
+    censored: Censored = "drop",
+) -> tuple[pd.DataFrame, Report]:
+    """Apply the cleaning decisions. Returns the cleaned table and a report.
 
     The returned table's label column is named ``pKd``, and there is deliberately
     no column called ``Y``: raw ``Y`` is nanomolar and the cleaned label is a log
@@ -147,7 +181,10 @@ def clean(raw: pd.DataFrame, high_pkd: HighPkd = "keep") -> tuple[pd.DataFrame, 
     if missing:
         raise ValueError(f"raw table is missing columns {sorted(missing)}")
 
-    report = Report(high_pkd_mode=high_pkd)
+    if censored not in ("drop", "keep"):
+        raise ValueError(f"censored must be drop/keep, got {censored!r}")
+
+    report = Report(high_pkd_mode=high_pkd, censored_mode=censored)
     report.rows_missing_target_id = int(raw["ID2"].isna().sum())
     report.unique_sequences = int(raw["X2"].nunique())
     report.unique_target_ids = int(raw["ID2"].nunique())
@@ -173,6 +210,16 @@ def clean(raw: pd.DataFrame, high_pkd: HighPkd = "keep") -> tuple[pd.DataFrame, 
     report.steps.append(
         Step("drop_assay_ceiling", n, len(df), f"Kd >= {CEILING_NM:.0e} nM")
     )
+    n = len(df)
+
+    # 7. the 10 uM screening cut-off, before pairs are collapsed
+    report.censored_rows_found = int((df["Y"] == CENSORED_NM).sum())
+    if censored == "drop":
+        df = df[df["Y"] != CENSORED_NM]
+        note = f"Kd == {CENSORED_NM:.0e} nM screening cut-off"
+    else:
+        note = f"kept {report.censored_rows_found:,} rows at the 10 uM cut-off"
+    report.steps.append(Step("drop_censored_10um", n, len(df), note))
     n = len(df)
 
     # 4. convert, directly

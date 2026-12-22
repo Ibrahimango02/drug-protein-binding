@@ -13,6 +13,7 @@ import pytest
 
 from dpb.prepare import (
     CEILING_NM,
+    CENSORED_NM,
     IMPLAUSIBLE_PKD,
     clean,
     kd_nm_to_pkd,
@@ -21,6 +22,7 @@ from dpb.prepare import (
 
 SEQ_A = "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ"
 SEQ_B = "MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMF"
+SEQ_C = "MGSSHHHHHHSSGLVPRGSHMASMTGGQQMGRGS"
 SMI_1 = "CCO"
 SMI_2 = "c1ccccc1"
 
@@ -48,8 +50,16 @@ def raw() -> pd.DataFrame:
             # SAME protein sequence as P2, but its Target_ID is missing
             # (decision 6) - the row the real file has 4,938 of
             _row(5.0, SMI_1, np.nan, SEQ_B, 100.0),
-            # implausibly tight binding, the open seventh decision
+            # implausibly tight binding, the open eighth decision
             _row(6.0, SMI_2, "P3", SEQ_A + "W", 1e-5),
+            # a pair whose ONLY reading is the 10 uM screening cut-off
+            # (decision 7) - it should vanish entirely
+            _row(7.0, SMI_1, "P4", SEQ_C, CENSORED_NM),
+            # a pair with one censored reading and one genuine one. The genuine
+            # value must survive untouched: this is why decision 7 is applied
+            # before pairs are collapsed, not after.
+            _row(8.0, SMI_2, "P4", SEQ_C, CENSORED_NM),
+            _row(8.0, SMI_2, "P4", SEQ_C, 1.0),
         ]
     )
 
@@ -152,6 +162,50 @@ def test_high_pkd_drop_and_cap(raw):
     assert len(capped) == len(clean(raw)[0])
 
 
+def test_decision_7_censored_rows_dropped_by_default(raw):
+    df, report = clean(raw)
+    assert report.censored_mode == "drop"
+    assert report.censored_rows_found == 2
+    step = next(s for s in report.steps if s.name == "drop_censored_10um")
+    assert step.removed == 2
+    # nothing is left sitting on the cut-off
+    assert not np.isclose(df["pKd"], 5.0).any()
+
+
+def test_decision_7_pair_with_only_a_censored_reading_vanishes(raw):
+    df, _ = clean(raw)
+    assert df[(df.Drug == SMI_1) & (df.Target == SEQ_C)].empty
+
+
+def test_decision_7_genuine_reading_survives_a_censored_sibling(raw):
+    """The reason decision 7 runs BEFORE pairs are collapsed.
+
+    Collapsing first would give median(pKd 5.0, pKd 9.0) = 7.0 for this pair -
+    a value nobody measured, pulled toward the screening cut-off.
+    """
+    df, _ = clean(raw)
+    pair = df[(df.Drug == SMI_2) & (df.Target == SEQ_C)]
+    assert len(pair) == 1
+    assert pair["pKd"].iloc[0] == pytest.approx(9.0)
+    assert pair["n_measurements"].iloc[0] == 1
+
+
+def test_decision_7_keep_reproduces_the_undropped_dataset(raw):
+    kept, report = clean(raw, censored="keep")
+    dropped, _ = clean(raw, censored="drop")
+    assert report.censored_mode == "keep"
+    assert int(np.isclose(kept["pKd"], 5.0).sum()) == 1
+    assert len(kept) == len(dropped) + 1
+    # and the mixed pair's median is now dragged to the midpoint
+    mixed = kept[(kept.Drug == SMI_2) & (kept.Target == SEQ_C)]
+    assert mixed["pKd"].iloc[0] == pytest.approx(7.0)
+
+
+def test_censored_mode_is_validated(raw):
+    with pytest.raises(ValueError, match="censored must be"):
+        clean(raw, censored="maybe")
+
+
 def test_rejects_a_table_that_is_not_the_raw_format(raw):
     with pytest.raises(ValueError, match="missing columns"):
         clean(raw.rename(columns={"Y": "pKd"}))
@@ -165,6 +219,7 @@ def test_every_step_is_recorded(raw):
         "drop_identical_rows",
         "drop_non_positive_kd",
         "drop_assay_ceiling",
+        "drop_censored_10um",
         "collapse_duplicate_pairs",
         "high_pkd",
     ]

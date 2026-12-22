@@ -583,11 +583,82 @@ UTF-8, with no replacement characters and no mojibake.
 
 ---
 
+## Decision 7 — drop the 10 µM censored rows
+
+**Date:** 2026-12-22 · **Status:** decided by the owner, implemented, committed.
+**This unblocks M2.**
+
+The owner chose to **drop** the rows sitting on the 10 µM screening cut-off,
+after being shown all four options (keep and state it, drop, treat as a separate
+class, model as censored) with the cost of each.
+
+| Choice | Reason |
+| --- | --- |
+| **Drop** rows at exactly `Kd = 10,000 nM` | The benchmark's stated purpose is to measure how much worse affinity prediction gets on unseen drugs and proteins. That comparison is only interpretable if every label means the same kind of thing. Mixing "measured 10 µM" with "no binding detected at 10 µM" means the metrics partly score a near-binary screening-negative detector instead. |
+| Applied **before** pairs are collapsed, not after | A pair holding one censored reading and one genuine one keeps the genuine value. Collapsing first would hand that pair a median pulled toward the cut-off — a number nobody measured. Proved by `test_decision_7_genuine_reading_survives_a_censored_sibling`. |
+| Matched on **exact equality** to 10,000 nM, not a range | The sentinel is the exact cut-off value. A range would also discard genuinely measured affinities that happen to land near 10 µM. |
+| Kept runnable via `--censored keep` | The censoring claim is a **hypothesis that has not been verified** against BindingDB. Both datasets must stay reproducible so the decision can be revisited without rewriting code. |
+| Rejected: treat as a separate class (option 3) | The more faithful treatment, and the better science, but it roughly doubles M2–M4 and changes the project's shape. Recorded here as the alternative a reasonable person would pick. |
+
+**What it produced** — `python scripts/prepare_data.py`:
+
+```
+step                          before     after   removed
+raw                           66,434    66,434         0
+drop_identical_rows           66,434    52,274    14,160
+drop_non_positive_kd          52,274    52,272         2
+drop_assay_ceiling            52,272    52,239        33
+drop_censored_10um            52,239    30,055    22,184
+collapse_duplicate_pairs      30,055    25,224     4,831
+high_pkd                      25,224    25,224         0   (kept, undecided)
+```
+
+```
+pairs ........................ 25,224   (was 46,083)
+unique drugs ................. 10,550   (was 10,636)
+unique proteins (sequence) ... 1,409    (was 1,412)
+matrix density ............... 0.170%   (was 0.307%)
+pKd mean / std ............... 6.482 / 1.525   (was 5.779 / 1.302)
+pairs with repeat measurements 2,375, of which 842 disagree by >1 log unit
+largest single pKd value ..... 2.90% of pairs  (was 45.27%)
+```
+
+The spike is gone: no value now accounts for more than 2.9% of the data, against
+45.27% before.
+
+**Two numbers differ from the estimate given before implementation**, both
+because the drop is applied per row rather than per collapsed pair:
+
+- 25,224 pairs, not the 25,223 predicted. One pair whose *median* was exactly
+  5.0 holds genuine readings either side of the cut-off; filtering after collapse
+  would have thrown it away, filtering rows keeps it.
+- pKd mean/std is 6.482/1.525, not the predicted 6.423/1.477. Mixed pairs now
+  keep their genuine reading instead of a median dragged toward 5.0, which
+  shifts the surviving distribution slightly tighter-binding. This is the
+  ordering decision above doing exactly what it was chosen to do.
+
+**Limitations, to be stated in the README**
+
+- **45% of the dataset was discarded on an unverified hypothesis.** The claim
+  that 10,000 nM encodes "no measurable binding" has not been checked against
+  BindingDB's documentation or conventions, and no individual record was
+  inspected. `--censored keep` reproduces the full dataset.
+- The benchmark now contains **no non-binders**, so it no longer resembles a
+  real screening campaign. Models trained on it cannot be asked "does this pair
+  bind at all?" — only "how tightly, given that it does".
+- Genuine measurements that really were 10 µM were discarded along with the
+  sentinels. They cannot be told apart from the value alone.
+- Smaller spikes remain and were **not** addressed: 322 pairs sit at exactly
+  pKd 4.0 (100 µM) and 663 at pKd 6.0, which may be further round-number
+  cut-offs. Hypothesis only; not investigated.
+- All six M1 splits must be regenerated against the smaller table before M2.
+
+---
+
 ## Still outstanding
 
-- **M0/M2 blocker: the 10 µM spike.** Owner's decision, see above. M2 should
-  not start before it is settled.
-- M1: fix the protein-identity bug and add a fixture row with a missing ID as a
-  regression test.
-- M1: compare MMseqs2 against the 3-mer approximation on the real sequences.
+- **M1 splits need regenerating** on the 25,224-pair table. The numbers recorded
+  in the M1 entries were measured on the 46,083-pair version and no longer
+  describe the data M2 will use.
+- **Decision 8 (pairs above pKd 12) is still open.** 6 pairs, `keep` by default.
 - M2 onward: not started. See `docs/milestones.md`.
