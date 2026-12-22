@@ -119,7 +119,7 @@ Matrix sparsity: 10,636 × 1,090 = 11.6M possible pairs, 44,054 measured —
 | 1 | Byte-identical duplicate rows | ~14,160 (`drop_duplicates()` → 52,274 rows) |
 | 2 | Pairs measured more than once | 11,917, of which **3,174 disagree** on Y; worst disagreement 5.5e6-fold, median ratio 1.0 |
 | 3 | Physically impossible `Kd = 0` | 2 rows, both protein `P34971` |
-| 4 | Assay-ceiling values | 70 rows (0.1%) at or above 5.9e6 nM, i.e. ~10 mM |
+| 4 | Assay-ceiling values | **33 rows** at exactly 1e7 nM (10 mM); none above it |
 | 5 | **Rows with no protein ID** | 4,938 (7.4%); `ID2` is NaN while `X2` is present — 325 distinct sequences with no UniProt ID and **zero overlap** with sequences that have one |
 
 **On TDC's reported row count.** TDC's `name2stats['bindingdb_kd']` is 52,284.
@@ -150,7 +150,10 @@ value, not only zeros:
 | 0 | undefined | 10.0000 |
 
 Measured on this file: pKd is **hard-capped at exactly 10.0**, **4,682 rows
-(7.05%)** are shifted by more than 0.01, and 785 by more than 0.1. The entire
+(7.05%)** are shifted by more than 0.01, and 785 by more than 0.1. (Counting
+only rows where the undistorted formula is finite, i.e. excluding the 2 zeros,
+those figures are 4,680 and 783 — both conventions are correct, and the
+difference is exactly those two rows.) The entire
 high-affinity tail is compressed toward the ceiling, with a pile-up at exactly
 10. Nothing about the output column looks wrong.
 
@@ -241,7 +244,7 @@ project owner and approved; none has been written into code yet.
 | 1 | **Drop byte-identical duplicate rows** | They are literally the same row; no information is lost. The only decision here with no trade-off. |
 | 2 | **Collapse conflicting duplicate pairs by median pKd**, and report how many disagreed by more than 10-fold | Median, not mean, because a single 5.5e6-fold outlier drags a mean anywhere. In pKd rather than raw nM, because affinities span a billion-fold range and averaging raw values lets the largest dominate; averaging in log space treats "10× tighter" consistently. TDC's own `harmonize_affinities(mode='mean')` averages raw nM and is therefore not used. |
 | 3 | **Drop the 2 `Kd = 0` rows** | Physically impossible — infinitely tight binding. A data-entry artifact that TDC's formula silently converts into the dataset's two strongest binders. |
-| 4 | **Drop the 70 assay-ceiling rows** | ~10 mM reads as "no binding detected", i.e. right-censored: the truth is "weaker than 10 mM", not "exactly 10 mM". Feeding it as a precise value teaches a number nobody measured. 0.1% of rows, so the cost is negligible. |
+| 4 | **Drop the 33 assay-ceiling rows** (`Y >= 1e7`) | 10 mM reads as "no binding detected", i.e. right-censored: the truth is "weaker than 10 mM", not "exactly 10 mM". Feeding it as a precise value teaches a number nobody measured. 0.05% of rows, so the cost is negligible. |
 | 5 | **Identify proteins by sequence, not `Target_ID`** | Every row has a sequence; 7.4% lack an ID. The sequence is what the model actually sees, since ESM-2 embeds sequences, not accession numbers. Same sequence must mean same protein, or leakage prevention does not hold. The original ID is kept alongside for reporting. |
 
 **Order of operations**, which matters:
@@ -262,6 +265,64 @@ stated plainly here as the brief requires.
 median-versus-mean choice and the 10-fold reporting threshold are judgement
 calls that a reasonable person could make differently, and step 5 changes what
 "a protein" means across the whole project.
+
+### Expected effect of the pipeline
+
+Reproduced independently in a second session and re-checked here:
+
+```
+raw rows ................................... 66,434
+after exact-row dedup ...................... 52,274
+after dropping 2 zeros and 33 ceiling rows . 52,239
+unique pairs keyed on (sequence, SMILES) ... 46,083
+```
+
+Of those pairs, 3,487 have more than one row and **1,568 disagree by more than
+1 log unit**. That is far larger than the 3,174 figure measured on raw `(ID1,
+ID2)` pairs, because keying on sequence merges rows that `Target_ID` had kept
+apart. **The 1,568 is the number to state as the limitation**; the smaller one
+understates the problem.
+
+### Correction: the ceiling count was wrong in the first version of this log
+
+First logged as "70 rows at or above 5.9e6 nM". **The ceiling is 33 rows at
+exactly 1e7 nM.** 70 is the count at `Y >= 5.9e6`, a threshold used for an
+exploratory check and then mistakenly reported as though it were the ceiling
+rule itself. Caught by the second session, which could not reproduce 70 at any
+threshold it tried, and confirmed here. The decision was always "drop the assay
+ceiling"; only the count attached to it was wrong.
+
+Recorded rather than quietly edited, because a number that moved is exactly the
+kind of thing this log exists to keep honest.
+
+### Decision 6 — implausibly tight values, OPEN
+
+**Status:** raised by the second session, **not decided, not implemented.**
+
+The approved rules guard the weak-binding end and leave the tight end open.
+After steps 1-4 the label runs **pKd 2.0 to 15.0**. pKd 15 is Kd = 1 femtomolar.
+Measured here (strictly greater than):
+
+```
+rows above pKd 12 : 12      (second session reports 13 using >=)
+rows above pKd 13 :  7      (reports 8)
+rows above pKd 14 :  3      (reports 4)
+smallest raw Y    : 1e-06, 1e-05, 3e-05, 0.000214, 0.00025, 0.00041 nM
+```
+
+**Hypothesis, explicitly not a fact:** these look like unit errors or
+placeholders in the source rather than real measurements. The tightest
+well-characterised natural complexes sit near pKd 14, so pKd 15 is outside the
+range of what is normally measurable. **This has not been checked against
+BindingDB** and no row has been inspected individually.
+
+The symmetry argument is the strongest point in favour of acting: if 10 mM is
+dropped because it reads as a sentinel rather than a measurement, the same logic
+applies at the other end. The argument against is that these are real rows and
+dropping them on a hunch is exactly the kind of silent data surgery this project
+is meant to avoid.
+
+Owner's decision. Until it is made, the pipeline keeps all 13.
 
 ---
 
