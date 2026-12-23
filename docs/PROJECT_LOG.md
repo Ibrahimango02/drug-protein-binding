@@ -1967,6 +1967,28 @@ something that is not quite true.
 **Section 14 of the README is a marked placeholder.** The brief reserves "What
 I learned" for the author and `make_readme.py` will not write it.
 
+### Two fixes after the author read it
+
+**Mermaid text was invisible in GitHub's dark theme.** The `style` directives
+set a pale `fill` and a dark `stroke` but no `color`, and GitHub's dark theme
+draws node labels in white — white text on a near-white fill. Every styled node
+now carries `color:#1A1A1A`, with a comment in the generator saying why.
+Unstyled nodes were never affected: they use the theme's own colours and adapt.
+Reported by the author, who could see it; nothing in the pipeline could.
+
+**The diagrams were full of hand-typed numbers.** Fixing the first issue
+exposed it: the flowcharts carried `25,224 cleaned pairs`, `320 d`,
+`2,048 bits`, `2,368 features` and `MLP 512 → 128 → 1` as literal text, inside
+a README whose own reproduction section claims every current figure is read
+from a result file. All five now come from the dataset stats, the embedding
+report, `dpb.similarity.MORGAN_BITS` and the chosen hyperparameters. The claim
+was false for the diagrams specifically, and had been since the file was first
+generated.
+
+**Title changed** to the thesis form the author asked for, matching the
+reference repository's pattern of a title-case subject, a colon, and the
+comparison the work makes.
+
 ---
 
 ## Still outstanding

@@ -27,6 +27,10 @@ sys.path.insert(0, str(REPO_ROOT))
 ASSETS = REPO_ROOT / "docs" / "assets"
 README = REPO_ROOT / "README.md"
 
+#: Morgan fingerprint length, from dpb.similarity - kept in step with the
+#: code rather than typed into the diagram.
+from dpb.similarity import MORGAN_BITS as DRUG_BITS
+
 SPLIT_ORDER = (
     "random",
     "new_drug",
@@ -87,6 +91,14 @@ def _source(name: str) -> Path:
 def _render(d: dict) -> str:
     stats, m2, m3, m5 = d["stats"], d["m2"], d["m3"], d["m5"]
     sim, emb = d["similarity"], d["embedding"]
+    # Mermaid labels, computed here: f-string expressions cannot carry the
+    # nested quotes or backslashes these need.
+    esm_dim = emb["dimensions"]
+    total_features = esm_dim + DRUG_BITS
+    pair_count = f"{stats['pairs']:,}"
+    hidden_label = " → ".join(
+        str(h) for h in m3["chosen_hyperparameters"]["hidden"]
+    )
     baselines = {(r["split"], r["model"]): r for r in m2["results"]}
     mlp = {r["split"]: r for r in m3["summary"]}
     blend = {(r["split"], r["model"]): r for r in m5["summary"]}
@@ -113,8 +125,8 @@ def _render(d: dict) -> str:
                   if f["pattern"] == "label in the top decile of the test set")
 
     out = [
-        "# Drug–protein binding affinity: how much of a model's score is the "
-        "split?",
+        "# Drug–Protein Binding Affinity: Protein Language Model Embeddings "
+        "vs. Similarity Baselines under Leakage-Controlled Splits",
         "",
         "A benchmark of three baselines, a protein-language-model neural "
         f"network and a combined model on {stats['pairs']:,} BindingDB "
@@ -226,9 +238,11 @@ def _render(d: dict) -> str:
     out += [
         "",
         "```mermaid",
+        "%% Styled nodes carry an explicit color: GitHub's dark theme draws",
+        "%% node text white, which is invisible on these pale fills.",
         "flowchart LR",
-        '    A["25,224 cleaned pairs"] --> B["random split<br/>drug and protein '
-        'usually both seen"]',
+        f'    A["{pair_count} cleaned pairs"] --> B["random split<br/>'
+        'drug and protein usually both seen"]',
         '    A --> C["entity splits<br/>new_drug · new_protein · both_new"]',
         '    A --> D["grouped splits<br/>scaffold · protein_cluster"]',
         '    B --> E["near-duplicate training pairs<br/>median similarity '
@@ -237,10 +251,10 @@ def _render(d: dict) -> str:
         f'{_median_sim(d, "protein_cluster"):.2f}"]',
         '    E --> G["flattering score"]',
         '    F --> H["honest score"]',
-        "    style E fill:#FCEBEB,stroke:#A32D2D",
-        "    style G fill:#FCEBEB,stroke:#A32D2D",
-        "    style F fill:#E1F5EE,stroke:#0F6E56",
-        "    style H fill:#E1F5EE,stroke:#0F6E56",
+        "    style E fill:#FCEBEB,stroke:#A32D2D,color:#1A1A1A",
+        "    style G fill:#FCEBEB,stroke:#A32D2D,color:#1A1A1A",
+        "    style F fill:#E1F5EE,stroke:#0F6E56,color:#1A1A1A",
+        "    style H fill:#E1F5EE,stroke:#0F6E56,color:#1A1A1A",
         "```",
         "",
         "**Protein clusters come from MMseqs2** at 50% sequence identity "
@@ -291,14 +305,14 @@ def _render(d: dict) -> str:
         "",
         "```mermaid",
         "flowchart LR",
-        '    S["protein sequence"] --> E["ESM-2 t6 8M<br/>mean-pooled<br/>320 d"]',
-        '    M["drug SMILES"] --> F["Morgan r=2<br/>2,048 bits"]',
-        '    E --> C["concatenate<br/>2,368 features"]',
+        f'    S["protein sequence"] --> E["ESM-2<br/>mean-pooled<br/>{esm_dim} d"]',
+        f'    M["drug SMILES"] --> F["Morgan r=2<br/>{DRUG_BITS:,} bits"]',
+        f'    E --> C["concatenate<br/>{total_features:,} features"]',
         '    F --> C',
-        '    C --> N["MLP 512 → 128 → 1"]',
+        f'    C --> N["MLP {hidden_label} → 1"]',
         '    N --> P["predicted pKd"]',
-        "    style E fill:#EEF2FA,stroke:#2F4F7F",
-        "    style F fill:#EEF2FA,stroke:#2F4F7F",
+        "    style E fill:#EEF2FA,stroke:#2F4F7F,color:#1A1A1A",
+        "    style F fill:#EEF2FA,stroke:#2F4F7F,color:#1A1A1A",
         "```",
         "",
         "**Combined model.** A per-pair convex combination of the "

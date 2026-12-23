@@ -1,4 +1,4 @@
-# Drug–protein binding affinity: how much of a model's score is the split?
+# Drug–Protein Binding Affinity: Protein Language Model Embeddings vs. Similarity Baselines under Leakage-Controlled Splits
 
 A benchmark of three baselines, a protein-language-model neural network and a combined model on 25,224 BindingDB dissociation constants, measured under six train/test splits of increasing strictness.
 
@@ -74,6 +74,8 @@ Six splits are built from the same cleaned table with one fixed seed, each 70/10
 | `both_new` | neither the drug nor the protein appears in training |
 
 ```mermaid
+%% Styled nodes carry an explicit color: GitHub's dark theme draws
+%% node text white, which is invisible on these pale fills.
 flowchart LR
     A["25,224 cleaned pairs"] --> B["random split<br/>drug and protein usually both seen"]
     A --> C["entity splits<br/>new_drug · new_protein · both_new"]
@@ -82,10 +84,10 @@ flowchart LR
     D --> F["no close analogue<br/>median similarity 0.13"]
     E --> G["flattering score"]
     F --> H["honest score"]
-    style E fill:#FCEBEB,stroke:#A32D2D
-    style G fill:#FCEBEB,stroke:#A32D2D
-    style F fill:#E1F5EE,stroke:#0F6E56
-    style H fill:#E1F5EE,stroke:#0F6E56
+    style E fill:#FCEBEB,stroke:#A32D2D,color:#1A1A1A
+    style G fill:#FCEBEB,stroke:#A32D2D,color:#1A1A1A
+    style F fill:#E1F5EE,stroke:#0F6E56,color:#1A1A1A
+    style H fill:#E1F5EE,stroke:#0F6E56,color:#1A1A1A
 ```
 
 **Protein clusters come from MMseqs2** at 50% sequence identity (this run used `mmseqs`). A 3-mer cosine approximation is available and documented where MMseqs2 is absent.
@@ -106,14 +108,14 @@ Each split is checked rather than trusted. The `both_new` split provides the sha
 
 ```mermaid
 flowchart LR
-    S["protein sequence"] --> E["ESM-2 t6 8M<br/>mean-pooled<br/>320 d"]
+    S["protein sequence"] --> E["ESM-2<br/>mean-pooled<br/>320 d"]
     M["drug SMILES"] --> F["Morgan r=2<br/>2,048 bits"]
     E --> C["concatenate<br/>2,368 features"]
     F --> C
     C --> N["MLP 512 → 128 → 1"]
     N --> P["predicted pKd"]
-    style E fill:#EEF2FA,stroke:#2F4F7F
-    style F fill:#EEF2FA,stroke:#2F4F7F
+    style E fill:#EEF2FA,stroke:#2F4F7F,color:#1A1A1A
+    style F fill:#EEF2FA,stroke:#2F4F7F,color:#1A1A1A
 ```
 
 **Combined model.** A per-pair convex combination of the similarity baseline and the neural network, with the weight either fixed or a function of the pair's similarity to its nearest training pair. An isotonic recalibration of the neural network, fitted on validation predictions, is tested alongside it.
