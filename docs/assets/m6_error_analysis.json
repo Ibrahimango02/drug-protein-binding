@@ -1,0 +1,1203 @@
+{
+  "model": "blend_frozen, averaged over its five MLP seeds",
+  "worst_n": 10,
+  "worst_pairs": [
+    {
+      "split": "random",
+      "rank": 1,
+      "drug_id": "5289508.0",
+      "protein_key": "7fe0a3cb2f94",
+      "true_pkd": 12.387216567993164,
+      "predicted_pkd": 6.012283992767334,
+      "error": -6.37493257522583,
+      "nearest_pair_similarity": 0.36589014530181885,
+      "protein_train_pairs": 6,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 2,
+      "drug_id": "3869.0",
+      "protein_key": "312b2aa8af96",
+      "true_pkd": 3.0,
+      "predicted_pkd": 7.222872161865235,
+      "error": 4.222872161865235,
+      "nearest_pair_similarity": 0.11293411999940872,
+      "protein_train_pairs": 24,
+      "drug_train_pairs": 3,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 3,
+      "drug_id": "9903.0",
+      "protein_key": "ee3dca2acfe7",
+      "true_pkd": 5.021363258361816,
+      "predicted_pkd": 9.17608184814453,
+      "error": 4.154718589782714,
+      "nearest_pair_similarity": 0.25925925374031067,
+      "protein_train_pairs": 3,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 3
+    },
+    {
+      "split": "random",
+      "rank": 4,
+      "drug_id": "445643.0",
+      "protein_key": "dde8a41cd208",
+      "true_pkd": 9.698969841003418,
+      "predicted_pkd": 5.563352870941162,
+      "error": -4.135616970062256,
+      "nearest_pair_similarity": 0.3071427345275879,
+      "protein_train_pairs": 68,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 5,
+      "drug_id": "5564.0",
+      "protein_key": "5703ecd8d822",
+      "true_pkd": 3.84163761138916,
+      "predicted_pkd": 7.943659019470215,
+      "error": 4.102021408081055,
+      "nearest_pair_similarity": 0.71875,
+      "protein_train_pairs": 18,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 6,
+      "drug_id": "4946.0",
+      "protein_key": "923b67e6606c",
+      "true_pkd": 3.2199997901916504,
+      "predicted_pkd": 7.218318462371826,
+      "error": 3.998318672180176,
+      "nearest_pair_similarity": 0.12849384546279907,
+      "protein_train_pairs": 34,
+      "drug_train_pairs": 5,
+      "measurements_collapsed": 5
+    },
+    {
+      "split": "random",
+      "rank": 7,
+      "drug_id": "97536.0",
+      "protein_key": "564f927dacf9",
+      "true_pkd": 2.602060079574585,
+      "predicted_pkd": 6.449226379394531,
+      "error": 3.8471662998199463,
+      "nearest_pair_similarity": 0.05162927508354187,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 8,
+      "drug_id": "15578608.0",
+      "protein_key": "bfecab79b2b0",
+      "true_pkd": 11.198969841003418,
+      "predicted_pkd": 7.382928943634033,
+      "error": -3.816040897369385,
+      "nearest_pair_similarity": 0.8666666746139526,
+      "protein_train_pairs": 167,
+      "drug_train_pairs": 1,
+      "measurements_collapsed": 2
+    },
+    {
+      "split": "random",
+      "rank": 9,
+      "drug_id": "66717004.0",
+      "protein_key": "542fb81cb8a5",
+      "true_pkd": 8.522878646850586,
+      "predicted_pkd": 4.818496417999268,
+      "error": -3.704382228851318,
+      "nearest_pair_similarity": 0.8571426868438721,
+      "protein_train_pairs": 87,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "random",
+      "rank": 10,
+      "drug_id": "5284566.0",
+      "protein_key": "4aaa028caad9",
+      "true_pkd": 9.275724411010742,
+      "predicted_pkd": 5.6378168106079105,
+      "error": -3.6379076004028317,
+      "nearest_pair_similarity": 0.24285714328289032,
+      "protein_train_pairs": 3,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 1,
+      "drug_id": "4887.0",
+      "protein_key": "77b082b6a5bb",
+      "true_pkd": 12.669586181640625,
+      "predicted_pkd": 6.1601259231567385,
+      "error": -6.5094602584838865,
+      "nearest_pair_similarity": 0.4482758641242981,
+      "protein_train_pairs": 21,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 2,
+      "drug_id": "5564.0",
+      "protein_key": "5703ecd8d822",
+      "true_pkd": 3.84163761138916,
+      "predicted_pkd": 8.653267288208008,
+      "error": 4.811629676818848,
+      "nearest_pair_similarity": 0.71875,
+      "protein_train_pairs": 15,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 3,
+      "drug_id": "774.0",
+      "protein_key": "2903e394663d",
+      "true_pkd": 9.035035133361816,
+      "predicted_pkd": 4.511026287078858,
+      "error": -4.524008846282959,
+      "nearest_pair_similarity": 0.5161290168762207,
+      "protein_train_pairs": 132,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 4
+    },
+    {
+      "split": "new_drug",
+      "rank": 4,
+      "drug_id": "5486546.0",
+      "protein_key": "5b01aa24ccc6",
+      "true_pkd": 3.0,
+      "predicted_pkd": 7.172236061096191,
+      "error": 4.172236061096191,
+      "nearest_pair_similarity": 0.3571428656578064,
+      "protein_train_pairs": 54,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 5,
+      "drug_id": "23656026.0",
+      "protein_key": "14b56fdf4706",
+      "true_pkd": 9.130182266235352,
+      "predicted_pkd": 5.07268533706665,
+      "error": -4.0574969291687015,
+      "nearest_pair_similarity": 0.8307685256004333,
+      "protein_train_pairs": 74,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 6,
+      "drug_id": "68258.0",
+      "protein_key": "d9cda44aefb7",
+      "true_pkd": 2.698970079421997,
+      "predicted_pkd": 6.617933559417724,
+      "error": 3.9189634799957274,
+      "nearest_pair_similarity": 0.04679844528436661,
+      "protein_train_pairs": 1,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 7,
+      "drug_id": "68258.0",
+      "protein_key": "9430ec3147f6",
+      "true_pkd": 2.3665316104888916,
+      "predicted_pkd": 6.134069442749023,
+      "error": 3.767537832260132,
+      "nearest_pair_similarity": 0.028522208333015442,
+      "protein_train_pairs": 28,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 8,
+      "drug_id": "11310097.0",
+      "protein_key": "9430ec3147f6",
+      "true_pkd": 2.397939920425415,
+      "predicted_pkd": 6.162020206451416,
+      "error": 3.764080286026001,
+      "nearest_pair_similarity": 0.0331682413816452,
+      "protein_train_pairs": 28,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 9,
+      "drug_id": "11656518.0",
+      "protein_key": "e72391eff126",
+      "true_pkd": 9.0,
+      "predicted_pkd": 5.347265529632568,
+      "error": -3.652734470367432,
+      "nearest_pair_similarity": 0.2674417495727539,
+      "protein_train_pairs": 44,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_drug",
+      "rank": 10,
+      "drug_id": "10461815.0",
+      "protein_key": "5e1afe1f8879",
+      "true_pkd": 9.193819999694824,
+      "predicted_pkd": 5.542856121063233,
+      "error": -3.6509638786315914,
+      "nearest_pair_similarity": 0.3571425974369049,
+      "protein_train_pairs": 31,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 3
+    },
+    {
+      "split": "scaffold",
+      "rank": 1,
+      "drug_id": "44356715.0",
+      "protein_key": "7fa390eafdd6",
+      "true_pkd": 10.886056900024414,
+      "predicted_pkd": 5.27248249053955,
+      "error": -5.613574409484864,
+      "nearest_pair_similarity": 0.2368421107530594,
+      "protein_train_pairs": 39,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 2,
+      "drug_id": "10362637.0",
+      "protein_key": "7fa390eafdd6",
+      "true_pkd": 10.886056900024414,
+      "predicted_pkd": 5.27248249053955,
+      "error": -5.613574409484864,
+      "nearest_pair_similarity": 0.2368421107530594,
+      "protein_train_pairs": 39,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 3,
+      "drug_id": "73776055.0",
+      "protein_key": "9c6f694fbda3",
+      "true_pkd": 3.698970079421997,
+      "predicted_pkd": 8.943523406982422,
+      "error": 5.244553327560425,
+      "nearest_pair_similarity": 0.41818180680274963,
+      "protein_train_pairs": 52,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 4,
+      "drug_id": "257758.0",
+      "protein_key": "0d1669314946",
+      "true_pkd": 2.732828378677368,
+      "predicted_pkd": 7.394350337982178,
+      "error": 4.661521959304809,
+      "nearest_pair_similarity": 0.30769219994544983,
+      "protein_train_pairs": 85,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 5,
+      "drug_id": "73776055.0",
+      "protein_key": "19a0f5d82ac1",
+      "true_pkd": 3.698970079421997,
+      "predicted_pkd": 8.354319953918457,
+      "error": 4.65534987449646,
+      "nearest_pair_similarity": 0.3962259888648987,
+      "protein_train_pairs": 3,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 6,
+      "drug_id": "73776055.0",
+      "protein_key": "12be6bbff2f6",
+      "true_pkd": 3.698970079421997,
+      "predicted_pkd": 8.289775276184082,
+      "error": 4.590805196762085,
+      "nearest_pair_similarity": 0.41818180680274963,
+      "protein_train_pairs": 210,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 7,
+      "drug_id": "10264543.0",
+      "protein_key": "7fa390eafdd6",
+      "true_pkd": 11.221848487854004,
+      "predicted_pkd": 6.849592590332032,
+      "error": -4.372255897521972,
+      "nearest_pair_similarity": 0.22972972691059113,
+      "protein_train_pairs": 39,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 8,
+      "drug_id": "12408174.0",
+      "protein_key": "78fba2d7b016",
+      "true_pkd": 3.0,
+      "predicted_pkd": 7.33123197555542,
+      "error": 4.33123197555542,
+      "nearest_pair_similarity": 0.4375,
+      "protein_train_pairs": 130,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 9,
+      "drug_id": "73776055.0",
+      "protein_key": "f4e94a069797",
+      "true_pkd": 3.698970079421997,
+      "predicted_pkd": 8.022205257415772,
+      "error": 4.323235177993775,
+      "nearest_pair_similarity": 0.41818180680274963,
+      "protein_train_pairs": 55,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "scaffold",
+      "rank": 10,
+      "drug_id": "136953040.0",
+      "protein_key": "db7c17f6e623",
+      "true_pkd": 10.29242992401123,
+      "predicted_pkd": 6.00073823928833,
+      "error": -4.291691684722901,
+      "nearest_pair_similarity": 0.18627440929412842,
+      "protein_train_pairs": 21,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 1,
+      "drug_id": "115219.0",
+      "protein_key": "77b082b6a5bb",
+      "true_pkd": 13.522878646850586,
+      "predicted_pkd": 6.852424812316895,
+      "error": -6.670453834533691,
+      "nearest_pair_similarity": 0.042512234300374985,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 2,
+      "drug_id": "4887.0",
+      "protein_key": "77b082b6a5bb",
+      "true_pkd": 12.669586181640625,
+      "predicted_pkd": 6.99414644241333,
+      "error": -5.675439739227295,
+      "nearest_pair_similarity": 0.04072090610861778,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 3,
+      "drug_id": "24905347.0",
+      "protein_key": "a9f6801f0c3c",
+      "true_pkd": 9.602060317993164,
+      "predicted_pkd": 4.752660179138184,
+      "error": -4.84940013885498,
+      "nearest_pair_similarity": 0.18025483191013336,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 4,
+      "drug_id": "13157384.0",
+      "protein_key": "531fed7be398",
+      "true_pkd": 3.5,
+      "predicted_pkd": 8.209496307373048,
+      "error": 4.709496307373048,
+      "nearest_pair_similarity": 0.2519703805446625,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 1,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 5,
+      "drug_id": "25176819.0",
+      "protein_key": "a9f6801f0c3c",
+      "true_pkd": 9.42021656036377,
+      "predicted_pkd": 4.799308490753174,
+      "error": -4.6209080696105955,
+      "nearest_pair_similarity": 0.18294519186019897,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 6,
+      "drug_id": "86288960.0",
+      "protein_key": "ec9a48d45a2c",
+      "true_pkd": 4.522878646850586,
+      "predicted_pkd": 9.113311576843262,
+      "error": 4.5904329299926765,
+      "nearest_pair_similarity": 0.2439267635345459,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 7,
+      "drug_id": "49784851.0",
+      "protein_key": "a9f6801f0c3c",
+      "true_pkd": 9.28399658203125,
+      "predicted_pkd": 4.788995933532715,
+      "error": -4.495000648498535,
+      "nearest_pair_similarity": 0.18294519186019897,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 8,
+      "drug_id": "25177395.0",
+      "protein_key": "a9f6801f0c3c",
+      "true_pkd": 9.09691047668457,
+      "predicted_pkd": 4.629268550872803,
+      "error": -4.467641925811767,
+      "nearest_pair_similarity": 0.18660996854305267,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "new_protein",
+      "rank": 9,
+      "drug_id": "90654885.0",
+      "protein_key": "ec9a48d45a2c",
+      "true_pkd": 4.522878646850586,
+      "predicted_pkd": 8.934073066711425,
+      "error": 4.4111944198608395,
+      "nearest_pair_similarity": 0.2613500952720642,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 3
+    },
+    {
+      "split": "new_protein",
+      "rank": 10,
+      "drug_id": "5289508.0",
+      "protein_key": "ec9a48d45a2c",
+      "true_pkd": 7.113509178161621,
+      "predicted_pkd": 11.517514610290528,
+      "error": 4.404005432128907,
+      "nearest_pair_similarity": 0.7317802906036377,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 1,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 1,
+      "drug_id": "115219.0",
+      "protein_key": "77b082b6a5bb",
+      "true_pkd": 13.522878646850586,
+      "predicted_pkd": 7.158076381683349,
+      "error": -6.364802265167237,
+      "nearest_pair_similarity": 0.03837865591049194,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 2,
+      "drug_id": "4887.0",
+      "protein_key": "77b082b6a5bb",
+      "true_pkd": 12.669586181640625,
+      "predicted_pkd": 7.1727213859558105,
+      "error": -5.4968647956848145,
+      "nearest_pair_similarity": 0.04072090610861778,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 3,
+      "drug_id": "90644544.0",
+      "protein_key": "75f10e724bcd",
+      "true_pkd": 10.113509178161621,
+      "predicted_pkd": 5.636730480194092,
+      "error": -4.4767786979675295,
+      "nearest_pair_similarity": 0.023352574557065964,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 4,
+      "drug_id": "43815.0",
+      "protein_key": "99960ad1810e",
+      "true_pkd": 9.886056900024414,
+      "predicted_pkd": 5.416258525848389,
+      "error": -4.469798374176025,
+      "nearest_pair_similarity": 0.1391638070344925,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 1,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 5,
+      "drug_id": "58573469.0",
+      "protein_key": "085cb62fd12d",
+      "true_pkd": 10.346787452697754,
+      "predicted_pkd": 6.059414672851562,
+      "error": -4.287372779846192,
+      "nearest_pair_similarity": 0.039493001997470856,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 6,
+      "drug_id": "43815.0",
+      "protein_key": "6039842beda2",
+      "true_pkd": 9.823908805847168,
+      "predicted_pkd": 5.546540641784668,
+      "error": -4.2773681640625,
+      "nearest_pair_similarity": 0.12927912175655365,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 1,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 7,
+      "drug_id": "44279107.0",
+      "protein_key": "d9e952fea318",
+      "true_pkd": 11.823908805847168,
+      "predicted_pkd": 7.605452632904052,
+      "error": -4.218456172943116,
+      "nearest_pair_similarity": 0.08858363330364227,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 8,
+      "drug_id": "46167953.0",
+      "protein_key": "de811bc4323f",
+      "true_pkd": 2.849484920501709,
+      "predicted_pkd": 6.996723747253418,
+      "error": 4.147238826751709,
+      "nearest_pair_similarity": 0.027042599394917488,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 2
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 9,
+      "drug_id": "91448975.0",
+      "protein_key": "b1fcc82e9369",
+      "true_pkd": 9.732987403869629,
+      "predicted_pkd": 5.652047061920166,
+      "error": -4.0809403419494625,
+      "nearest_pair_similarity": 0.2293698638677597,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 15,
+      "measurements_collapsed": 2
+    },
+    {
+      "split": "protein_cluster",
+      "rank": 10,
+      "drug_id": "70702060.0",
+      "protein_key": "01a0fe613399",
+      "true_pkd": 10.0,
+      "predicted_pkd": 5.946677494049072,
+      "error": -4.053322505950928,
+      "nearest_pair_similarity": 0.08726245164871216,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 1,
+      "drug_id": "44356716.0",
+      "protein_key": "7fd63eb82700",
+      "true_pkd": 12.09691047668457,
+      "predicted_pkd": 6.550764369964599,
+      "error": -5.546146106719971,
+      "nearest_pair_similarity": 0.06849103420972824,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 2,
+      "drug_id": "137644984.0",
+      "protein_key": "e458a3c4437a",
+      "true_pkd": 8.349376678466797,
+      "predicted_pkd": 3.7673181533813476,
+      "error": -4.582058525085449,
+      "nearest_pair_similarity": 0.3807618319988251,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 2
+    },
+    {
+      "split": "both_new",
+      "rank": 3,
+      "drug_id": "5284549.0",
+      "protein_key": "12be6bbff2f6",
+      "true_pkd": 10.366531372070312,
+      "predicted_pkd": 6.180263328552246,
+      "error": -4.186268043518067,
+      "nearest_pair_similarity": 0.11703312397003174,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 4,
+      "drug_id": "44355670.0",
+      "protein_key": "581ee81f81fa",
+      "true_pkd": 10.552842140197754,
+      "predicted_pkd": 6.616417980194091,
+      "error": -3.9364241600036625,
+      "nearest_pair_similarity": 0.053682103753089905,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 5,
+      "drug_id": "129211.0",
+      "protein_key": "abc643e47883",
+      "true_pkd": 10.600326538085938,
+      "predicted_pkd": 6.768767929077148,
+      "error": -3.8315586090087894,
+      "nearest_pair_similarity": 0.15224076807498932,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 6,
+      "drug_id": "118733205.0",
+      "protein_key": "12be6bbff2f6",
+      "true_pkd": 9.769551277160645,
+      "predicted_pkd": 6.014391899108887,
+      "error": -3.755159378051758,
+      "nearest_pair_similarity": 0.10653015226125717,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 7,
+      "drug_id": "44403860.0",
+      "protein_key": "09ecdd6ad4ce",
+      "true_pkd": 10.100179672241211,
+      "predicted_pkd": 6.3837706565856935,
+      "error": -3.7164090156555174,
+      "nearest_pair_similarity": 0.033600859344005585,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 8,
+      "drug_id": "13621721.0",
+      "protein_key": "531fed7be398",
+      "true_pkd": 4.46999979019165,
+      "predicted_pkd": 8.172950172424317,
+      "error": 3.7029503822326664,
+      "nearest_pair_similarity": 0.22257383167743683,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 9,
+      "drug_id": "9928224.0",
+      "protein_key": "78fba2d7b016",
+      "true_pkd": 10.100179672241211,
+      "predicted_pkd": 6.415936470031738,
+      "error": -3.6842432022094727,
+      "nearest_pair_similarity": 0.06257126480340958,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    },
+    {
+      "split": "both_new",
+      "rank": 10,
+      "drug_id": "44291942.0",
+      "protein_key": "9353bc53c491",
+      "true_pkd": 2.2262134552001953,
+      "predicted_pkd": 5.89001874923706,
+      "error": 3.663805294036865,
+      "nearest_pair_similarity": 0.023377781733870506,
+      "protein_train_pairs": 0,
+      "drug_train_pairs": 0,
+      "measurements_collapsed": 1
+    }
+  ],
+  "patterns": [
+    {
+      "split": "random",
+      "median_absolute_error": 0.464266300201416,
+      "worst_absolute_error": 6.37493257522583,
+      "median_similarity_all": 0.6734685301780701,
+      "max_similarity_all": 1.0,
+      "median_similarity_worst": 0.2832009941339493,
+      "median_similarity_rest": 0.673912763595581,
+      "mean_signed_error_worst": -0.13437831401824968,
+      "over_predicted_in_worst": 5,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.013902681231380337,
+          "count_in_rest": 70,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.1,
+          "share_in_rest": 0.0,
+          "count_in_rest": 0,
+          "enrichment": Infinity
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.4,
+          "share_in_rest": 0.10049652432969215,
+          "count_in_rest": 506,
+          "enrichment": 3.9802371541501977
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.4,
+          "share_in_rest": 0.09970208540218471,
+          "count_in_rest": 502,
+          "enrichment": 4.01195219123506
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 0.7,
+          "share_in_rest": 0.9090367428003973,
+          "count_in_rest": 4577,
+          "enrichment": 0.7700458815818221
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 0.5,
+          "share_in_rest": 0.15332671300893744,
+          "count_in_rest": 772,
+          "enrichment": 3.2610103626943006
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 0.1,
+          "share_in_rest": 0.020059582919563057,
+          "count_in_rest": 101,
+          "enrichment": 4.985148514851486
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 0.7,
+          "share_in_rest": 0.3563058589870904,
+          "count_in_rest": 1794,
+          "enrichment": 1.9646042363433665
+        }
+      ]
+    },
+    {
+      "split": "new_drug",
+      "median_absolute_error": 0.5095565795898436,
+      "worst_absolute_error": 6.5094602584838865,
+      "median_similarity_all": 0.6666662693023682,
+      "max_similarity_all": 1.0,
+      "median_similarity_worst": 0.35714273154735565,
+      "median_similarity_rest": 0.6666663885116577,
+      "mean_signed_error_worst": -0.19602170467376706,
+      "over_predicted_in_worst": 5,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.011755329746961547,
+          "count_in_rest": 59,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.1,
+          "share_in_rest": 0.00019924287706714485,
+          "count_in_rest": 1,
+          "enrichment": 501.90000000000003
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.5,
+          "share_in_rest": 0.09982068141063957,
+          "count_in_rest": 501,
+          "enrichment": 5.008982035928144
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.5,
+          "share_in_rest": 0.09922295277943813,
+          "count_in_rest": 498,
+          "enrichment": 5.039156626506024
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 0.8,
+          "share_in_rest": 0.8928073321378761,
+          "count_in_rest": 4481,
+          "enrichment": 0.8960499888417764
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 0.4,
+          "share_in_rest": 0.26200438334329545,
+          "count_in_rest": 1315,
+          "enrichment": 1.5266920152091257
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.01972504482964734,
+          "count_in_rest": 99,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 5019,
+          "enrichment": 1.0
+        }
+      ]
+    },
+    {
+      "split": "scaffold",
+      "median_absolute_error": 0.5482080459594725,
+      "worst_absolute_error": 5.613574409484864,
+      "median_similarity_all": 0.5399999022483826,
+      "max_similarity_all": 1.0,
+      "median_similarity_worst": 0.35195909440517426,
+      "median_similarity_rest": 0.5419355034828186,
+      "mean_signed_error_worst": 0.7915601110458375,
+      "over_predicted_in_worst": 6,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.01410689449632426,
+          "count_in_rest": 71,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.0,
+          "count_in_rest": 0,
+          "enrichment": NaN
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.4,
+          "share_in_rest": 0.09974170474865886,
+          "count_in_rest": 502,
+          "enrichment": 4.010358565737052
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.6,
+          "share_in_rest": 0.09914563878402544,
+          "count_in_rest": 499,
+          "enrichment": 6.051703406813627
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 1.0,
+          "share_in_rest": 0.9282733955891118,
+          "count_in_rest": 4672,
+          "enrichment": 1.0772688356164384
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 0.4,
+          "share_in_rest": 0.35148023047883964,
+          "count_in_rest": 1769,
+          "enrichment": 1.1380440927077446
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.015299026425591099,
+          "count_in_rest": 77,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 5033,
+          "enrichment": 1.0
+        }
+      ]
+    },
+    {
+      "split": "new_protein",
+      "median_absolute_error": 0.6589651107788086,
+      "worst_absolute_error": 6.670453834533691,
+      "median_similarity_all": 0.287819504737854,
+      "max_similarity_all": 0.9981114268302917,
+      "median_similarity_worst": 0.18477758020162582,
+      "median_similarity_rest": 0.28854797780513763,
+      "mean_signed_error_worst": -1.2663715267181392,
+      "over_predicted_in_worst": 4,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.01626984126984127,
+          "count_in_rest": 82,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.2,
+          "share_in_rest": 0.0,
+          "count_in_rest": 0,
+          "enrichment": Infinity
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.6,
+          "share_in_rest": 0.0994047619047619,
+          "count_in_rest": 501,
+          "enrichment": 6.035928143712575
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.3,
+          "share_in_rest": 0.0996031746031746,
+          "count_in_rest": 502,
+          "enrichment": 3.0119521912350598
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 0.9,
+          "share_in_rest": 0.9025793650793651,
+          "count_in_rest": 4549,
+          "enrichment": 0.9971422290613322
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 0.9,
+          "share_in_rest": 0.5327380952380952,
+          "count_in_rest": 2685,
+          "enrichment": 1.6893854748603352
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 5040,
+          "enrichment": 1.0
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 0.8,
+          "share_in_rest": 0.2916666666666667,
+          "count_in_rest": 1470,
+          "enrichment": 2.742857142857143
+        }
+      ]
+    },
+    {
+      "split": "protein_cluster",
+      "median_absolute_error": 0.8101171970367429,
+      "worst_absolute_error": 6.364802265167237,
+      "median_similarity_all": 0.13226427137851715,
+      "max_similarity_all": 0.6013680696487427,
+      "median_similarity_worst": 0.06399167887866497,
+      "median_similarity_rest": 0.1324879452586174,
+      "mean_signed_error_worst": -3.75784652709961,
+      "over_predicted_in_worst": 1,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.0036363636363636364,
+          "count_in_rest": 18,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.2,
+          "share_in_rest": 0.0,
+          "count_in_rest": 0,
+          "enrichment": Infinity
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.9,
+          "share_in_rest": 0.1008080808080808,
+          "count_in_rest": 499,
+          "enrichment": 8.927855711422847
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.1,
+          "share_in_rest": 0.10323232323232323,
+          "count_in_rest": 511,
+          "enrichment": 0.9686888454011743
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 0.8,
+          "share_in_rest": 0.9391919191919192,
+          "count_in_rest": 4649,
+          "enrichment": 0.8517960851796085
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 1.0,
+          "share_in_rest": 0.9333333333333333,
+          "count_in_rest": 4620,
+          "enrichment": 1.0714285714285714
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 4950,
+          "enrichment": 1.0
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 0.7,
+          "share_in_rest": 0.5333333333333333,
+          "count_in_rest": 2640,
+          "enrichment": 1.3125
+        }
+      ]
+    },
+    {
+      "split": "both_new",
+      "median_absolute_error": 0.6836188316345213,
+      "worst_absolute_error": 5.546146106719971,
+      "median_similarity_all": 0.183172807097435,
+      "max_similarity_all": 0.9969736933708191,
+      "median_similarity_worst": 0.0875105932354927,
+      "median_similarity_rest": 0.1836291253566742,
+      "mean_signed_error_worst": -2.5871511363983157,
+      "over_predicted_in_worst": 2,
+      "features": [
+        {
+          "pattern": "label at the 100 uM sentinel (pKd 4.0)",
+          "share_in_worst": 0.0,
+          "share_in_rest": 0.006006006006006006,
+          "count_in_rest": 6,
+          "enrichment": 0.0
+        },
+        {
+          "pattern": "label above pKd 12",
+          "share_in_worst": 0.1,
+          "share_in_rest": 0.0,
+          "count_in_rest": 0,
+          "enrichment": Infinity
+        },
+        {
+          "pattern": "label in the top decile of the test set",
+          "share_in_worst": 0.7,
+          "share_in_rest": 0.0940940940940941,
+          "count_in_rest": 94,
+          "enrichment": 7.439361702127659
+        },
+        {
+          "pattern": "label in the bottom decile of the test set",
+          "share_in_worst": 0.2,
+          "share_in_rest": 0.0990990990990991,
+          "count_in_rest": 99,
+          "enrichment": 2.018181818181818
+        },
+        {
+          "pattern": "collapsed from a single measurement",
+          "share_in_worst": 0.9,
+          "share_in_rest": 0.91991991991992,
+          "count_in_rest": 919,
+          "enrichment": 0.9783460282916213
+        },
+        {
+          "pattern": "no training pair above 0.3 similarity",
+          "share_in_worst": 0.9,
+          "share_in_rest": 0.7137137137137137,
+          "count_in_rest": 713,
+          "enrichment": 1.2610098176718092
+        },
+        {
+          "pattern": "protein unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 999,
+          "enrichment": 1.0
+        },
+        {
+          "pattern": "drug unseen in training",
+          "share_in_worst": 1.0,
+          "share_in_rest": 1.0,
+          "count_in_rest": 999,
+          "enrichment": 1.0
+        }
+      ]
+    }
+  ],
+  "interpretation_status": "Every interpretation in the markdown is a HYPOTHESIS. None is tested here and none should be reported as a finding."
+}

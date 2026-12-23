@@ -1,0 +1,21 @@
+{
+  "unique_sequences": 1409,
+  "sample_pairs": 40,
+  "seed": 20251222,
+  "kmer_full_matrix_seconds": 0.8341554999933578,
+  "alignment_seconds_per_pair": 0.11701644499989924,
+  "alignment_full_matrix_hours_measured": 32.242451218727794,
+  "alignment_full_matrix_hours_with_c_library": 0.32242451218727797,
+  "assumed_c_library_speedup": 100.0,
+  "speed_ratio_alignment_over_kmer": 139150.1037736301,
+  "spearman_alignment_vs_kmer_random_pairs": 0.3249530956848031,
+  "spearman_pvalue_random_pairs": 0.04076536257967054,
+  "spearman_alignment_vs_kmer_near_pairs": 0.9734982004209128,
+  "spearman_pvalue_near_pairs": 5.915464926152432e-26,
+  "near_pairs_sampled": 40,
+  "near_pair_kmer_cutoff": 0.8859184077381785,
+  "mean_normalised_alignment_random": -1.5257268613957888,
+  "mean_normalised_alignment_near": 0.9888965651822665,
+  "alignment_implementation": "pure Python/numpy Needleman-Wunsch in dpb.similarity; no alignment library is installed in the pinned environment",
+  "note": "The C-library figure is an assumption (100x), not a measurement. Even at that speed the full matrix costs orders of magnitude more than the 3-mer alternative, which the 30-minute-per-step budget in the brief does not allow."
+}

@@ -118,6 +118,11 @@ class Report:
     high_pkd_mode: str = "keep"
     censored_mode: str = "drop"
     censored_rows_found: int = 0
+    #: Share of raw rows sitting exactly on each round decade of nM. This is
+    #: the evidence for decision 7 (drop the 10 uM rows) and for decision 9
+    #: (keep the 100 uM ones), so it belongs in the report rather than in a
+    #: note: the README reads these figures instead of quoting them.
+    round_decade_shares: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -142,6 +147,7 @@ class Report:
             "high_pkd_mode": self.high_pkd_mode,
             "censored_mode": self.censored_mode,
             "censored_rows_found": self.censored_rows_found,
+            "round_decade_shares": self.round_decade_shares,
         }
 
 
@@ -211,6 +217,14 @@ def clean(
         Step("drop_assay_ceiling", n, len(df), f"Kd >= {CEILING_NM:.0e} nM")
     )
     n = len(df)
+
+    # The round-decade evidence, measured on the RAW rows before any of this
+    # removed them, so the shares describe what the export actually held.
+    raw_y = raw["Y"].to_numpy(dtype=float)
+    report.round_decade_shares = {
+        f"{decade:.0e}": float((raw_y == decade).mean())
+        for decade in (1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7)
+    }
 
     # 7. the 10 uM screening cut-off, before pairs are collapsed
     report.censored_rows_found = int((df["Y"] == CENSORED_NM).sum())

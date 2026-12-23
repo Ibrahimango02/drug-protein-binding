@@ -99,6 +99,9 @@ def main() -> int:
             **{f"q{int(q * 100):02d}": float(pkd.quantile(q)) for q in QUANTILES},
         },
         "pairs_above_pkd_12": int((pkd > 12).sum()),
+        # Decision 9 kept these: the 100 uM round-decade pile-up. Recorded so
+        # the README reads the count instead of quoting it.
+        "pairs_at_pkd_4": int((pkd.round(6) == 4.0).sum()),
         "measurements_per_drug": {
             "median": float(df.groupby("Drug").size().median()),
             "max": int(df.groupby("Drug").size().max()),

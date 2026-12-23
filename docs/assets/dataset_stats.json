@@ -32,6 +32,7 @@
     "q99": 9.82390874094432
   },
   "pairs_above_pkd_12": 6,
+  "pairs_at_pkd_4": 322,
   "measurements_per_drug": {
     "median": 1.0,
     "max": 371

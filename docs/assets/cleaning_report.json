@@ -1,0 +1,79 @@
+{
+  "steps": [
+    {
+      "name": "raw",
+      "rows_before": 66434,
+      "rows_after": 66434,
+      "removed": 0,
+      "note": "as TDC wrote it"
+    },
+    {
+      "name": "drop_identical_rows",
+      "rows_before": 66434,
+      "rows_after": 52274,
+      "removed": 14160,
+      "note": "all five columns equal"
+    },
+    {
+      "name": "drop_non_positive_kd",
+      "rows_before": 52274,
+      "rows_after": 52272,
+      "removed": 2,
+      "note": "pKd undefined"
+    },
+    {
+      "name": "drop_assay_ceiling",
+      "rows_before": 52272,
+      "rows_after": 52239,
+      "removed": 33,
+      "note": "Kd >= 1e+07 nM"
+    },
+    {
+      "name": "drop_censored_10um",
+      "rows_before": 52239,
+      "rows_after": 30055,
+      "removed": 22184,
+      "note": "Kd == 1e+04 nM screening cut-off"
+    },
+    {
+      "name": "collapse_duplicate_pairs",
+      "rows_before": 30055,
+      "rows_after": 25224,
+      "removed": 4831,
+      "note": "median pKd per pair"
+    },
+    {
+      "name": "high_pkd",
+      "rows_before": 25224,
+      "rows_after": 25224,
+      "removed": 0,
+      "note": "kept, undecided"
+    }
+  ],
+  "pairs_total": 25224,
+  "pairs_with_repeats": 2375,
+  "pairs_disagreeing_over_1_log": 842,
+  "max_disagreement_log_units": 8.499687082618404,
+  "rows_missing_target_id": 4938,
+  "unique_sequences": 1413,
+  "unique_target_ids": 1090,
+  "implausible_pkd_rows": 6,
+  "high_pkd_mode": "keep",
+  "censored_mode": "drop",
+  "censored_rows_found": 22184,
+  "round_decade_shares": {
+    "1e+00": 0.019116717343528915,
+    "1e+01": 0.0028900864015413796,
+    "1e+02": 0.0030556642682963544,
+    "1e+03": 0.011424872806093266,
+    "1e+04": 0.48475178372520095,
+    "1e+05": 0.007420898937291146,
+    "1e+06": 0.0013095704006984375,
+    "1e+07": 0.0004967336002649245
+  },
+  "unique_drug_structures": 10550,
+  "unique_drug_ids": 10525,
+  "unique_proteins_by_sequence": 1409,
+  "pkd_min": 2.0002824098328746,
+  "pkd_max": 14.0
+}

@@ -1,0 +1,13 @@
+{
+  "model": "esm2_t6_8M_UR50D",
+  "layer_pooled": "final, mean over residues",
+  "dimensions": 320,
+  "proteins": 1409,
+  "max_residues": 1022,
+  "truncated_sequences": 171,
+  "truncated_fraction": 0.1213626685592619,
+  "residues_discarded_median": 274.0,
+  "residues_discarded_max": 3106,
+  "seconds": 435.1390972000081,
+  "embedding_norm_mean": 4.7654314041137695
+}
