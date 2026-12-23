@@ -1,4 +1,4 @@
-# Drug–Protein Binding Affinity: Protein Language Model Embeddings vs. Similarity Baselines under Leakage-Controlled Splits
+# Drug–Protein Binding: ESM-2 vs. Fingerprints under Leakage-Safe Splits
 
 A benchmark of three baselines, a protein-language-model neural network and a combined model on 25,224 BindingDB dissociation constants, measured under six train/test splits of increasing strictness.
 
