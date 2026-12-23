@@ -1,0 +1,74 @@
+{
+  "identity": "floor^2 = Var(y_test) + (mean(y_test) - train_mean)^2",
+  "tolerance": 1e-06,
+  "tolerance_reason": "The saved predictions are float32; the measured floor is float64. The residual is storage precision, not model or metric error.",
+  "note": "Verified to 1e-6 for every split. The floor differs between splits almost entirely because the test sets have different label spreads, not because of any normalisation choice.",
+  "rows": [
+    {
+      "split": "random",
+      "n": 5045,
+      "test_label_sd": 1.514639586997123,
+      "train_mean": 6.468703269958496,
+      "test_mean": 6.503274814721023,
+      "mean_shift": 0.03457154476252722,
+      "floor_reconstructed": 1.5150340821928998,
+      "floor_measured": 1.5150340773053033,
+      "reconstruction_error": 4.887596549707496e-09
+    },
+    {
+      "split": "new_drug",
+      "n": 5029,
+      "test_label_sd": 1.5194955687001823,
+      "train_mean": 6.478935241699219,
+      "test_mean": 6.553476917788721,
+      "mean_shift": 0.07454167608950257,
+      "floor_reconstructed": 1.5213228601364415,
+      "floor_measured": 1.5213228695525516,
+      "reconstruction_error": 9.416110113846798e-09
+    },
+    {
+      "split": "scaffold",
+      "n": 5043,
+      "test_label_sd": 1.4840790870827283,
+      "train_mean": 6.504472732543945,
+      "test_mean": 6.413316771550569,
+      "mean_shift": -0.09115596099337608,
+      "floor_reconstructed": 1.486875968580073,
+      "floor_measured": 1.4868759779391738,
+      "reconstruction_error": 9.359100827666111e-09
+    },
+    {
+      "split": "new_protein",
+      "n": 5050,
+      "test_label_sd": 1.4735934270117659,
+      "train_mean": 6.504739284515381,
+      "test_mean": 6.514502788581471,
+      "mean_shift": 0.009763504066089723,
+      "floor_reconstructed": 1.4736257714032859,
+      "floor_measured": 1.4736257635656864,
+      "reconstruction_error": 7.83759945832685e-09
+    },
+    {
+      "split": "protein_cluster",
+      "n": 4960,
+      "test_label_sd": 1.3020520618111422,
+      "train_mean": 6.552757740020752,
+      "test_mean": 6.277179524014073,
+      "mean_shift": -0.27557821600667864,
+      "floor_reconstructed": 1.3308955348952336,
+      "floor_measured": 1.33089558127574,
+      "reconstruction_error": 4.638050632443935e-08
+    },
+    {
+      "split": "both_new",
+      "n": 1009,
+      "test_label_sd": 1.4485532907988825,
+      "train_mean": 6.462645053863525,
+      "test_mean": 6.644176591848595,
+      "mean_shift": 0.1815315379850695,
+      "floor_reconstructed": 1.4598836719298893,
+      "floor_measured": 1.4598836703089348,
+      "reconstruction_error": 1.6209544817513688e-09
+    }
+  ]
+}
