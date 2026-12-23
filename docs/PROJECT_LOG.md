@@ -1666,6 +1666,86 @@ pattern this weak is worse than documenting it.
 pairs at pKd 4.0 and 6 above pKd 12, and no attempt was made to verify either
 group against the primary literature.
 
+## M4 - Results tables and the main chart
+
+**Date:** 2026-12-22 · **Status:** done, committed. 126 fast tests pass.
+
+`scripts/make_results.py` reads only files earlier milestones wrote and
+recomputes nothing already measured. It produces `docs/assets/m4_results.md`,
+`m4_main_chart.png` and `m4_floor_decomposition.json`. No number in any of them
+is typed by hand.
+
+**The headline, computed rather than written:** on a random split the best
+model cuts **40%** of the floor's error; on held-out protein clusters it cuts
+**7%**. Same data, same models. Both figures are generated from the result
+files, so they cannot drift from the tables beneath them.
+
+### Why each split's floor differs - decomposed, not asserted
+
+The brief required explaining this, because six different denominators with no
+explanation reads as normalisation games. It is now an identity the script
+verifies on every run and stops if it fails:
+
+```
+floor² = Var(y_test) + (mean(y_test) − train_mean)²
+```
+
+A train-mean predictor emits one constant, so its squared error is the test
+set's label variance plus the squared train/test mean gap. Measured:
+
+| Split | test label SD | mean shift | floor |
+| --- | ---: | ---: | ---: |
+| random | 1.515 | +0.035 | 1.515 |
+| new_drug | 1.519 | +0.075 | 1.521 |
+| scaffold | 1.484 | −0.091 | 1.487 |
+| new_protein | 1.474 | +0.010 | 1.474 |
+| protein_cluster | 1.302 | −0.276 | 1.331 |
+| both_new | 1.449 | +0.182 | 1.460 |
+
+**The floors differ because the test sets have different label spreads.** The
+mean shift never exceeds 0.276 and contributes almost nothing.
+
+**A caveat this surfaced, now stated in the results.** `protein_cluster` has
+both the tightest test labels (SD 1.302 against 1.515 on `random`) and the
+largest mean shift, so it has the **lowest floor of any split**. A lower floor
+is harder to beat, so part of why every model looks worst there is that the bar
+is tighter — not only that the task is harder. The absolute RMSEs are the check:
+models genuinely do worse there too, so the effect is real, but **the relative
+column overstates its size**. Nobody had noticed this until the decomposition
+was computed.
+
+### Two bugs found while generating, both in the generator
+
+| Bug | What happened | Fix |
+| --- | --- | --- |
+| Floor identity failed at 1e-9 | Off by 4.9e-9 on `random`. The saved predictions are float32 (~7 significant digits) while the floor was measured in float64. | Tolerance set to 1e-6 with the reason in a comment. The identity was right; the tolerance was wrong for how the data is stored. |
+| Chart annotations overlapped | "worse than floor" labels on 0.26-wide bars collided with the neighbouring bar on `protein_cluster`, where the two bars needing marks are adjacent. | Hatching instead of text. Cannot collide. |
+
+**A third thing, caught on review rather than by a failure.** The hatch
+condition was `>= 1.0`, which hatched `entity_mean` on `both_new`. That split
+scores **exactly** 1.000 there because neither entity was seen in training, so
+the model degenerates to the global mean — a correctness check from M2, not a
+failure. Hatching it would have presented a passing check as a failing model.
+Threshold is now `> 1.001`, with the reason in a comment and in the chart
+caption.
+
+| Choice | Reason |
+| --- | --- |
+| Read saved result files; recompute nothing | the tables must match what was actually measured and committed, not a fresh run that might differ |
+| Assert the easiest-to-hardest ordering against the data | the x-axis order is hard-coded for a stable chart; the assertion means a change in results fails loudly instead of silently reordering the story |
+| Relative-to-floor as the chart's y-axis | absolute RMSE across splits with different floors is not comparable; the main table carries the absolutes |
+| Hatching, not colour, for below-floor bars | survives greyscale printing and cannot overlap a neighbour |
+| State the exploratory label in the results, not only in the comparison file | a reader of the results page may never open `ranking_comparison.md` |
+
+**Limitations section is generated too**, and states: one split seed; four
+hyperparameter configurations; the smallest ESM-2, mean-pooled; 12.1% of
+sequences truncated; 322 pairs at pKd 4.0 and 6 above pKd 12 kept and
+unverified against the literature (decisions 8 and 9); 20,860 censored pairs
+dropped rather than modelled; and no claim of novelty.
+
+**Not done:** M4 does not touch M5 or M6. The README is M6's job, and the
+"What I learned" section is a marked placeholder for the author.
+
 ---
 
 ## Still outstanding
