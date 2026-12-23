@@ -161,6 +161,12 @@ class NearestNeighbour(Baseline):
     name: str = "nearest_neighbour"
     mean_: float = float("nan")
     fallbacks_: int = 0
+    #: Per-row similarity to the single most similar training pair, filled by
+    #: predict(). This is the gating variable M5 needs: it says how much the
+    #: nearest-neighbour prediction should be trusted for each query pair.
+    #: 0.0 for a row that fell back to the mean, which is the honest value -
+    #: there was no usable neighbour.
+    best_similarity_: np.ndarray | None = None
 
     def fit(self, train: pd.DataFrame) -> "NearestNeighbour":
         from dpb.similarity import kmer_matrix, morgan_fingerprints
@@ -220,6 +226,7 @@ class NearestNeighbour(Baseline):
         top_drugs = np.argpartition(-drug_sims, k - 1, axis=1)[:, :k]
 
         out = np.empty(len(df), dtype=float)
+        best = np.zeros(len(df), dtype=float)
         self.fallbacks_ = 0
         for i, (smi, seq) in enumerate(zip(df[DRUG], df[PROTEIN])):
             qd, qp = q_drug[smi], q_seq[seq]
@@ -241,6 +248,9 @@ class NearestNeighbour(Baseline):
                 continue
             w = np.concatenate(weights_all)
             y = np.concatenate(labels_all)
+            # Undo the power so this is a similarity in [0, 1], comparable
+            # across settings of `power`, rather than a raw weight.
+            best[i] = float(w.max()) ** (1.0 / self.power)
             if w.max() < self.min_weight**self.power:
                 out[i] = self.mean_
                 self.fallbacks_ += 1
@@ -249,6 +259,7 @@ class NearestNeighbour(Baseline):
             w_keep, y_keep = w[keep], y[keep]
             total = w_keep.sum()
             out[i] = self.mean_ if total <= 0 else float((w_keep * y_keep).sum() / total)
+        self.best_similarity_ = best
         return out
 
 

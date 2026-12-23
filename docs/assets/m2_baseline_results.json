@@ -98,10 +98,10 @@
       "rmse_ci_high": 1.1560242664526963,
       "train_pairs": 17657,
       "coverage": {
-        "both": 3194,
-        "drug_only": 54,
-        "protein_only": 1749,
-        "neither": 48
+        "both": 1649,
+        "drug_only": 28,
+        "protein_only": 828,
+        "neither": 17
       },
       "rmse_vs_global_mean": 0.7440142827323849
     },
@@ -146,8 +146,8 @@
       "coverage": {
         "both": 0,
         "drug_only": 0,
-        "protein_only": 4930,
-        "neither": 99
+        "protein_only": 2445,
+        "neither": 62
       },
       "rmse_vs_global_mean": 0.8072874986398232
     },
@@ -191,9 +191,9 @@
       "train_pairs": 17656,
       "coverage": {
         "both": 0,
-        "drug_only": 3574,
+        "drug_only": 1808,
         "protein_only": 0,
-        "neither": 1476
+        "neither": 710
       },
       "rmse_vs_global_mean": 0.8989137273482863
     },
@@ -238,8 +238,8 @@
       "coverage": {
         "both": 0,
         "drug_only": 0,
-        "protein_only": 4966,
-        "neither": 77
+        "protein_only": 2412,
+        "neither": 108
       },
       "rmse_vs_global_mean": 0.807374696970044
     },
@@ -283,9 +283,9 @@
       "train_pairs": 17601,
       "coverage": {
         "both": 0,
-        "drug_only": 2313,
+        "drug_only": 1512,
         "protein_only": 0,
-        "neither": 2647
+        "neither": 1151
       },
       "rmse_vs_global_mean": 0.9296568027623856
     },
@@ -331,7 +331,7 @@
         "both": 0,
         "drug_only": 0,
         "protein_only": 0,
-        "neither": 1009
+        "neither": 225
       },
       "rmse_vs_global_mean": 1.0
     },
@@ -350,5 +350,5 @@
       "rmse_vs_global_mean": 0.9345679055043566
     }
   ],
-  "runtime_seconds": 124.74005150000448
+  "runtime_seconds": 199.61249700002372
 }

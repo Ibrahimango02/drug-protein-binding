@@ -155,6 +155,13 @@ def main() -> int:
             model.fit(xt, yt, xv, yv, DRUG_DIM)
             pred = model.predict(xs)
             saved[f"{kind}|mlp|seed{seed}"] = pred.astype("float32")
+            # Validation predictions from the SAME fitted model, so M5 can
+            # tune a blend on validation and apply it to these test
+            # predictions without the two coming from different fits.
+            saved[f"{kind}|valid|mlp|seed{seed}"] = (
+                model.predict(xv).astype("float32")
+            )
+            saved[f"{kind}|valid|y_true"] = yv.astype("float32")
             saved[f"{kind}|y_true"] = ys.astype("float32")
             scores = evaluate(ys, pred)
             runs.append({

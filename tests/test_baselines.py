@@ -341,3 +341,24 @@ def test_robust_difference_reports_the_widest_interval_not_the_luckiest():
     ]
     assert out["ci_low"] == pytest.approx(min(s["ci_low"] for s in singles))
     assert out["ci_high"] == pytest.approx(max(s["ci_high"] for s in singles))
+
+
+def test_nearest_neighbour_records_similarity_to_the_closest_training_pair(train):
+    """The M5 gate. Zero where the row fell back, which is the honest value."""
+    model = NearestNeighbour(top_k=1, power=1.0, min_weight=0.0)
+    model.fit(train)
+
+    # an exact repeat of a training pair must score similarity 1
+    exact = frame([("D1", ETHANOL, "P1", 0.0)])
+    model.predict(exact)
+    assert model.best_similarity_ is not None
+    assert model.best_similarity_[0] == pytest.approx(1.0, abs=1e-6)
+
+    # a pair unlike anything in training must score lower, and every row must
+    # get a value in [0, 1]
+    both = frame([("D1", ETHANOL, "P1", 0.0), ("DX", "c1ccccc1Br", "PX", 0.0)])
+    model.predict(both)
+    assert len(model.best_similarity_) == 2
+    assert np.all(model.best_similarity_ >= 0.0)
+    assert np.all(model.best_similarity_ <= 1.0 + 1e-6)
+    assert model.best_similarity_[0] > model.best_similarity_[1]

@@ -136,6 +136,25 @@ def main() -> int:
             pred = model.fit_predict(split.train, split.test)
             saved[f"{kind}|{model.name}"] = pred.astype("float32")
             saved[f"{kind}|y_true"] = y.astype("float32")
+            # M5 tunes a blend between models and must tune it on VALIDATION
+            # only, so the fitted model predicts the validation set too. The
+            # same fitted model produces both, which matters: a blend tuned
+            # against one fit and applied to another is not the blend that was
+            # chosen. Predicting is cheap; refitting is what costs.
+            valid_pred = model.predict(split.valid)
+            saved[f"{kind}|valid|{model.name}"] = valid_pred.astype("float32")
+            saved[f"{kind}|valid|y_true"] = (
+                split.valid["pKd"].to_numpy().astype("float32")
+            )
+            if isinstance(model, NearestNeighbour):
+                # The gate: similarity to the single closest training pair.
+                saved[f"{kind}|valid|best_similarity"] = (
+                    model.best_similarity_.astype("float32")
+                )
+                model.predict(split.test)  # refill best_similarity_ for test
+                saved[f"{kind}|best_similarity"] = (
+                    model.best_similarity_.astype("float32")
+                )
             scores = evaluate(y, pred)
             lo, hi = bootstrap_rmse_ci(y, pred)
             row = {
