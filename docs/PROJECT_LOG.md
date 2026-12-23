@@ -1987,9 +1987,28 @@ generated.
 
 **Title changed** to the thesis form the author asked for, matching the
 reference repository's pattern of a title-case subject, a colon, and the
-comparison the work makes. Final wording chosen by the author from four
-candidates: *Drug-Protein Binding: ESM-2 vs. Fingerprints under Leakage-Safe
-Splits*.
+comparison the work makes.
+
+**The first short title named the wrong comparison.** *ESM-2 vs. Fingerprints*
+was offered as a candidate and chosen, and it is wrong on the substance: the
+neural network uses Morgan fingerprints for the drug half, so fingerprints sit
+on **both** sides of the comparison. It is not embeddings against fingerprints.
+The contrast the project actually makes is a trained network against similarity
+baselines. The error came from matching the reference repository's shape - GNNs
+vs. fingerprints is clean there, because the GNN replaces the fingerprint -
+without checking that the analogy holds here. It does not.
+
+Final title, chosen by the author: *Drug-Protein Binding: Neural Networks vs.
+Similarity Baselines under Leakage-Safe Splits*.
+
+**Related confusion worth recording, because it will recur in the write-up:**
+ESM-2 is a frozen feature extractor, not the model under test. Its weights are
+never updated; it converts a variable-length sequence into 320 numbers, once,
+cached to `data/protein_embeddings.npz`. The only thing trained on binding data
+is the MLP on top. Describing ESM-2 as "the model" overstates what was built
+and understates the transfer-learning argument, which is the one defensible
+reason it is there: 1,409 unique proteins cannot teach a network what proteins
+are, and ESM-2 learned that from ~65 million sequences beforehand.
 
 ### A generated file reverted the author's own edit
 

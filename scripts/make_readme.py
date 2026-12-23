@@ -125,8 +125,8 @@ def _render(d: dict) -> str:
                   if f["pattern"] == "label in the top decile of the test set")
 
     out = [
-        "# Drug–Protein Binding: ESM-2 vs. Fingerprints under Leakage-Safe "
-        "Splits",
+        "# Drug–Protein Binding: Neural Networks vs. Similarity Baselines "
+        "under Leakage-Safe Splits",
         "",
         "A benchmark of three baselines, a protein-language-model neural "
         f"network and a combined model on {stats['pairs']:,} BindingDB "
