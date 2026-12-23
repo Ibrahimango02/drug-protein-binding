@@ -756,16 +756,13 @@ def _render(d: dict) -> str:
         "support \"best model\" or \"worse than useless\" depending on which "
         "metric is printed.",
         "",
-        "---",
-        "",
-        "## 14. What I learned",
-        "",
-        "<!-- PLACEHOLDER — to be written by the author. -->",
-        "",
-        "> *This section is deliberately left for the repository's author to "
-        "write.*",
-        "",
     ]
+    # No section 14. The brief asked for a marked "What I learned" placeholder
+    # and this script emitted one; the author then deleted it on GitHub
+    # (commit 40ba2e9) and a later regeneration here silently put it back.
+    # The author's own edit outranks the brief, so the generator no longer
+    # writes the section at all - otherwise every regeneration would revert
+    # a deliberate deletion.
     return "\n".join(out) + "\n"
 
 

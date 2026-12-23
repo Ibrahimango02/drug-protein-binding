@@ -1987,7 +1987,29 @@ generated.
 
 **Title changed** to the thesis form the author asked for, matching the
 reference repository's pattern of a title-case subject, a colon, and the
-comparison the work makes.
+comparison the work makes. Final wording chosen by the author from four
+candidates: *Drug-Protein Binding: ESM-2 vs. Fingerprints under Leakage-Safe
+Splits*.
+
+### A generated file reverted the author's own edit
+
+The brief asked for a marked "What I learned" placeholder and
+`make_readme.py` emitted one. The author then deleted that section directly on
+GitHub (commit `40ba2e9`, "fix README"). The next regeneration here put it
+straight back, and it was pushed before anyone noticed - found only by reading
+the commit this session had rebased onto.
+
+**The generator no longer writes section 14 at all.** The author's own edit
+outranks the brief, and a generated file that silently restores what someone
+deliberately removed is worse than a stale one: the deletion looks like it did
+not take.
+
+**The general hazard, worth stating for anything generated:** a hand edit to a
+generated file survives only until the next run. The project rule that no
+number is typed into the README by hand is what makes the README safe to
+regenerate; it also means **every** manual change to it will be lost, prose
+included. Anything the author wants kept has to live in the generator or in a
+file the generator does not own.
 
 ---
 

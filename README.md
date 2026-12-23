@@ -341,5 +341,3 @@ docs/
 4. **Blending beat both parents; the clever gating did not.** The control built to tell those apart is the only reason the difference is known.
 5. **Error and ranking can disagree completely.** The same five runs support "best model" or "worse than useless" depending on which metric is printed.
 
----
-
