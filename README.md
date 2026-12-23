@@ -343,9 +343,3 @@ docs/
 
 ---
 
-## 14. What I learned
-
-<!-- PLACEHOLDER — to be written by the author. -->
-
-> *This section is deliberately left for the repository's author to write.*
-
