@@ -1746,6 +1746,134 @@ dropped rather than modelled; and no claim of novelty.
 **Not done:** M4 does not touch M5 or M6. The README is M6's job, and the
 "What I learned" section is a marked placeholder for the author.
 
+## M5 - Combining the two models
+
+**Date:** 2026-12-23 · **Status:** done, committed. 140 fast tests pass.
+
+**The idea the brief asked for does not work. Something simpler does.**
+
+The brief proposed using nearest-neighbour when a test pair closely resembles
+training data and the MLP otherwise, weighted by similarity. That gate was
+built, tuned on validation only, and **it adds nothing**. Plain blending -
+ignoring similarity entirely - does just as well or better, and that blend
+beats both parent models on every split by a margin that survives the
+nine-seed bootstrap rule.
+
+### What was built
+
+- `dpb/combined.py` - three gates (`constant`, `linear`, `logistic`) and
+  `IsotonicRecalibration`.
+- `scripts/run_combined.py` - tunes on validation, scores once on test.
+- `tests/test_combined.py` - 13 tests.
+- `dpb.baselines.NearestNeighbour.best_similarity_` - the gate variable:
+  each pair's similarity to its single most similar training pair.
+- Both runners now also save **validation** predictions from the same fitted
+  model, so a blend tuned on validation is applied to test predictions from
+  that same fit. A blend tuned against one fit and scored on another is not
+  the blend that was chosen.
+
+### The gate variable behaves as the project's story predicts
+
+Median similarity to the nearest training pair: **0.673** on `random`,
+**0.132** on `protein_cluster`, where it never exceeds 0.601. That is the
+leakage argument restated as a measurement - a random split hands the model
+near-copies of its training data, and a clustered split does not.
+
+### Result: gating fails, blending works
+
+Test RMSE, mean of five MLP seeds.
+
+| Split | nearest nbr | MLP | blend (constant) | best similarity gate | gating gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| random | 0.909 | 0.980 | **0.868** | 0.870 | −0.001 |
+| new_drug | 1.022 | 1.316 | **0.997** | 0.999 | −0.001 |
+| scaffold | 1.069 | 1.348 | **1.034** | 1.048 | −0.013 |
+| new_protein | 1.317 | 1.315 | **1.214** | 1.248 | −0.034 |
+| protein_cluster | 1.325 | 1.370 | **1.228** | 1.230 | −0.003 |
+| both_new | 1.364 | 1.587 | 1.324 | **1.316** | +0.008 |
+
+**Gating on similarity gains between −0.034 and +0.008 pKd, negative on five
+of six splits.** The constant blend - which ignores the similarity it was
+supposed to need - is as good or better almost everywhere.
+
+**The constant gate was built as a control before any of this was run**, and
+it earned its place. Without it, "the similarity-weighted model beats both
+parents" would have been true, reportable, and wrong about the reason. Two
+models averaged reduce variance; that is free and has nothing to do with
+similarity. Attributing it to the gate would have been a fourth overclaim of
+the same shape as the three already logged.
+
+### The blend's gain is real, and not an artefact of extra tuning
+
+Two checks, both decided before reading a test number:
+
+**Fairness.** M2 tuned its baselines once, on the `random` split's validation
+set, and froze them. The blends above are tuned per split, which is an
+advantage the baselines were denied by design. `blend_frozen` repeats M2's
+discipline exactly: one constant weight (**0.70**), chosen on `random`
+validation only, applied everywhere. It matches the per-split blend to within
+0.02 pKd on every split, so **the gain is not bought with tuning budget**.
+
+**Significance.** Paired bootstrap on the test pairs, RMSE, five MLP seeds
+pooled, resolved only if all nine bootstrap RNG seeds agree:
+
+| Split | blend_frozen − nearest_neighbour | 95% CI | verdict |
+| --- | ---: | :---: | --- |
+| random | −0.039 | −0.049 … −0.030 | resolved |
+| new_drug | −0.025 | −0.041 … −0.008 | resolved |
+| scaffold | −0.035 | −0.049 … −0.020 | resolved |
+| new_protein | −0.085 | −0.101 … −0.062 | resolved |
+| protein_cluster | −0.090 | −0.116 … −0.067 | resolved |
+| both_new | −0.049 | −0.079 … −0.018 | resolved |
+
+**All six resolved.** This is the first resolved positive result in the
+project, and the gain is largest on the two protein-generalisation splits.
+
+### Recalibration confirms the M3 hypothesis
+
+M3 logged, as an untested hypothesis, that the MLP ranks acceptably while
+scoring badly - the profile a monotone recalibration addresses. Tested here
+and **confirmed**: isotonic recalibration fitted on validation moves the MLP
+from 1.370 to **1.223** on `protein_cluster` and from 1.587 to 1.365 on
+`both_new`. On `protein_cluster` that takes the MLP from *worse* than the
+floor (1.030 of it) to 0.919 of it, without retraining anything.
+
+Best single result anywhere on the hardest split: `blend_recalibrated` at
+**1.179**, which is 0.886 of that split's floor, against M2's best 0.930 and
+M3's 1.030.
+
+### An invariant I stated too strongly, caught by its own test
+
+The first version of `test_recalibration_cannot_change_spearman` asserted that
+isotonic recalibration leaves Spearman untouched. It failed: 0.9821 → 0.9846.
+Isotonic regression is **non-decreasing, not strictly increasing** - its flat
+segments map distinct predictions onto one value, and the ties that creates
+move Spearman. What cannot happen is an order being **reversed**. The test now
+pins that weaker, true invariant, and the docstring says so.
+
+The M5 argument survives unchanged, because it only needs "cannot reverse an
+order": any RMSE recalibration gains is calibration, not new ranking signal.
+
+| Choice | Reason |
+| --- | --- |
+| A constant gate as control | separates "blending helps" from "gating on similarity helps"; without it the headline would have been wrong about its own cause |
+| A frozen-weight control too | the blend is tuned per split while M2's baselines were not; without this the gain could be tuning budget |
+| Gate grids kept coarse | the question is whether gating helps at all, not its best parameter |
+| Save validation predictions from the same fitted model | a blend tuned against one fit and scored on another is not the blend that was chosen |
+| Isotonic rather than a fitted curve | makes no assumption about the shape of the miscalibration |
+
+### Limitations
+
+- The gate is one number per pair, the single best similarity. A richer gate
+  (how many close neighbours, how much they agree) was not tried.
+- Recalibration is fitted on each split's own validation set, so it benefits
+  from that split's label distribution. On a split whose validation set is
+  small this would be fragile; `both_new` has 1,009 test pairs and is the
+  case to distrust.
+- The blend's parents are fixed at M2 and M3 settings. Tuning the parents
+  jointly with the blend was not attempted.
+- Everything still rests on one split seed.
+
 ---
 
 ## Still outstanding
