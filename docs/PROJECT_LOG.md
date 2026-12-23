@@ -1874,6 +1874,99 @@ order": any RMSE recalibration gains is calibration, not new ranking signal.
   jointly with the blend was not attempted.
 - Everything still rests on one split seed.
 
+## M6 - Error analysis and the README
+
+**Date:** 2026-12-23 · **Status:** done, committed. 140 fast tests pass.
+
+`scripts/analyse_errors.py` and `scripts/make_readme.py`. The README follows
+the layout of the author's `antiviral-activity-prediction` repository, which
+was fetched and summarised rather than guessed at: numbered sections separated
+by rules, a headline paragraph in place of an abstract, right-aligned numeric
+columns, Mermaid diagrams, impersonal British prose with bold lead-ins.
+
+### Error analysis - what actually fails
+
+Model scored: the M5 frozen-weight blend, averaged over its five seeds.
+Averaging before ranking matters; one seed's worst ten is partly that seed's
+noise.
+
+**Every share is reported against its base rate.** "Six of the ten worst are
+weak binders" means nothing until you know the share of weak binders in the
+split. The table prints both and the ratio.
+
+**The failures are the extreme affinities, not the unfamiliar pairs.**
+Top-decile labels are enriched 4x to 8.9x among the worst ten on every split.
+On `protein_cluster`, **90% of the worst ten sit in the top decile** against a
+10.1% base rate, and **9 of the 10 are under-predictions** (mean signed error
+-3.76 pKd). The model misses potent pairs by predicting near the mean.
+
+**Low similarity is a weaker signal than it looks.** Enriched among failures on
+`random` (median 0.283 against 0.674), but barely on the grouped splits where
+low similarity is the norm - on `protein_cluster`, 0.064 against 0.132. A
+variable that describes nearly every pair cannot discriminate between them.
+This is the kind of thing that reads as a finding if the base rate is omitted.
+
+**Three interpretations are offered and all are labelled hypotheses:**
+regression to the mean under uncertainty; potent binders being mechanistically
+distinctive in ways mean-pooled embeddings cannot represent; and label noise
+concentrating in the tails. **None is tested.** Separating them needs the
+per-measurement uncertainties the cleaned table discards when it collapses
+repeats to a median.
+
+### Three defects found while writing the error analysis
+
+| Defect | Consequence | Fix |
+| --- | --- | --- |
+| `0/0` enrichment printed as infinity | "label above pKd 12" showed an infinite enrichment on splits where **neither** the worst ten nor the rest contained one - a dramatic finding about an empty set | NaN, printed "n/a - absent from both" |
+| Base-rate shares rounding to `0.0%` beside a `501.9x` enrichment | reads as a contradiction | shares below 0.1% print the raw count instead |
+| A pattern stubbed as `None` and never implemented | "collapsed from a single measurement" was silently skipped for every split | implemented from `n_measurements` |
+
+### The README rule caught a real error in my own prose
+
+The project rule is that no number is typed into the README by hand. Writing
+`scripts/make_readme.py` to honour it meant wiring the narrative figures to
+their source files, and doing so **disproved a sentence I had already written**:
+the draft said the censored pile-up stood against "1.91% at 1,000 nM". Measured,
+1.91% is the share at **1 nM**; 1,000 nM is 1.14%. The figure was right and
+attached to the wrong decade. Nobody would have caught it by reading.
+
+To make the rule true rather than approximately true:
+
+- `round_decade_shares` added to the cleaning report, measured on the raw rows.
+  The cleaned TSV's MD5 is unchanged (`a556cba4...`) after re-running
+  `prepare_data.py`, so no downstream result is stale.
+- `pairs_at_pkd_4` added to the dataset stats (322, confirmed from the data).
+- Similarity-benchmark and embedding figures read from their own reports.
+- `results/` is gitignored, so `make_readme.py` copies each report it quotes
+  into `docs/assets/`, which is committed, and reads it from there. A fresh
+  clone can rebuild the README.
+
+**The claim itself is now scoped rather than absolute.** Section 9 quotes
+figures from states the project has moved past - a withdrawn claim, an interval
+that no longer stands. Those cannot come from a current result file by
+definition. The README says so and points at this log, instead of asserting
+something that is not quite true.
+
+| Choice | Reason |
+| --- | --- |
+| Fetch the reference repository's README rather than guess its format | the author asked for that format specifically; guessing would have produced a plausible-looking wrong answer |
+| Average seeds before ranking errors | one seed's worst ten is partly that seed's noise |
+| Every pattern against its base rate | the single largest source of invented findings in error analysis |
+| Interpretations marked as hypotheses, in a section that says so twice | the brief requires it, and the temptation to narrate biology is strongest here |
+| Section 9 "Methodological incidents" kept in the README | the corrections are part of the result; a reader who cannot see them cannot judge the rest |
+
+### Limitations
+
+- The error analysis scores one model. A different model would fail elsewhere.
+- Ten pairs per split is a small sample: 60 pairs decide every pattern above,
+  and an enrichment computed on ten rows is unstable by construction. No
+  interval is computed for any of them. **They are descriptions, not estimates.**
+- `n_measurements` records how many rows were collapsed, not their spread, so
+  the label-noise hypothesis cannot be tested from what is kept.
+
+**Section 14 of the README is a marked placeholder.** The brief reserves "What
+I learned" for the author and `make_readme.py` will not write it.
+
 ---
 
 ## Still outstanding
