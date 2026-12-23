@@ -1638,15 +1638,41 @@ stand and this entry explains them.
 | Leave both commits as they are | the log exists to record what happened, not to look orderly |
 | Do not add the rule to `CLAUDE.md` here | it is the owner's file and both sessions are affected parties |
 
+### Decisions 8 and 9 - DECIDED: keep both
+
+**Decided by the owner, 2026-12-22**, asked directly in chat and confirmed in
+his own words ("keep 8 and 9"). Both were decided **before** M4 generated its
+tables, deliberately: either change would alter every number in every table and
+make the generated results stale.
+
+| Decision | What it covers | Outcome |
+| --- | --- | --- |
+| 8 | 6 pairs above pKd 12 (max 14.0) | **keep**, state as a limitation |
+| 9 | 322 pairs at exactly pKd 4.0 (100 µM) | **keep**, state as a limitation |
+
+**Reason for 8.** 6 pairs out of 25,224 cannot move any statistic reported here.
+Dropping them would be a judgement about assay plausibility this project has no
+evidence for, and the cost of keeping them is one sentence of limitation.
+
+**Reason for 9.** The 100 µM pile-up has the same *shape* as the 10 µM one that
+decision 7 dropped - a round-decade sentinel - but nothing like the same
+evidence. Measured round-decade shares, from the cleaning report: 10,000 nM was
+48.48% of raw rows; 100,000 nM is 0.74%. Decision 7 rested on a 25x excess over
+every neighbouring decade. 322 pairs is 1.3% of the cleaned set and is not
+distinguishable from a genuine clustering of weak binders. Dropping data on a
+pattern this weak is worse than documenting it.
+
+**Stated as a limitation in M4 and the README:** the cleaned set retains 322
+pairs at pKd 4.0 and 6 above pKd 12, and no attempt was made to verify either
+group against the primary literature.
+
 ---
 
 ## Still outstanding
 
 - **M2 and M3 comprehension questions are unanswered** (six in total). The
   brief says to wait for answers; the owner chose to continue past M2's.
-- **Decision 8 (pairs above pKd 12) is open.** 6 pairs, `keep` by default.
-- **Decision 9 (the 100 µM sentinel) is open.** 322 pairs at pKd 4.0, kept.
-  Weaker evidence than decision 7 by far; see that entry.
+- Decisions 8 and 9 are **decided** (keep both); see the entry below.
 - **For M4:** state explicitly *why* each split has a different `global_mean`
   floor — the splits partition different entities, so each test set has a
   different label spread. Six different denominators with no explanation reads
