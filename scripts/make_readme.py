@@ -108,10 +108,12 @@ def _render(d: dict) -> str:
     floor_rows = {r["split"]: r for r in d["floors"]["rows"]}
 
     def best_rel(kind):
-        return min(
-            blend[(kind, "blend_frozen")]["rmse_mean"],
-            blend[(kind, "blend_recalibrated")]["rmse_mean"],
-        ) / floors[kind]
+        # The headline quotes one unchanged model applied to every split, as
+        # the surrounding prose claims, so it reads blend_frozen alone. Taking
+        # the best of frozen and recalibrated per split mixed two variants:
+        # it reported the recalibrated blend on protein_cluster while 6.1
+        # described the frozen one, giving two figures for "the same model".
+        return blend[(kind, "blend_frozen")]["rmse_mean"] / floors[kind]
 
     easy, hard = best_rel("random"), best_rel("protein_cluster")
     resolved = sum(1 for c in d["ranking"]["comparisons"] if c.get("resolved"))

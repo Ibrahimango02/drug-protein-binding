@@ -2,7 +2,7 @@
 
 A benchmark of three baselines, a protein-language-model neural network and a combined model on 25,224 BindingDB dissociation constants, measured under six train/test splits of increasing strictness.
 
-**Headline result.** The same models, measured on the same data, cut **43%** of the error of a train-mean predictor when test pairs are drawn at random, and **11%** when no test protein has a homologue in training. An ESM-2 neural network loses to a similarity baseline on all six splits and is **worse than predicting the training mean** on the two strictest. The split, not the architecture, decides the headline.
+**Headline result.** The same models, measured on the same data, cut **43%** of the error of a train-mean predictor when test pairs are drawn at random, and **7%** when no test protein has a homologue in training. An ESM-2 neural network loses to a similarity baseline on all six splits and is **worse than predicting the training mean** on the two strictest. The split, not the architecture, decides the headline.
 
 **This is a benchmark of published methods on a public dataset. No novelty is claimed anywhere in it.**
 
@@ -335,7 +335,7 @@ docs/
 
 ## 13. Conclusions
 
-1. **The split dominates the score.** The same combined model cuts 43% of the floor's error under a random split and 11% when no homologous protein is available. A result reported under only the first is not wrong, but it is not an estimate of generalisation either.
+1. **The split dominates the score.** The same combined model cuts 43% of the floor's error under a random split and 7% when no homologous protein is available. A result reported under only the first is not wrong, but it is not an estimate of generalisation either.
 2. **Protein generalisation is the hard part, not drug generalisation.** Holding out whole protein families costs far more than holding out whole chemical scaffolds.
 3. **The protein language model did not pay for itself here.** It loses to a similarity baseline on every split under these constraints — which are real constraints, not a verdict on the approach.
 4. **Blending beat both parents; the clever gating did not.** The control built to tell those apart is the only reason the difference is known.
